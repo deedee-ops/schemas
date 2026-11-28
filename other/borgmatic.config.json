@@ -303,11 +303,13 @@
     },
     "retries": {
       "type": "integer",
+      "minimum": 0,
       "description": "Number of times to retry a failing backup before giving up. Defaults\nto 0 (i.e., does not attempt retry).\n",
       "example": 3
     },
     "retry_wait": {
       "type": "integer",
+      "minimum": 0,
       "description": "Wait time between retries (in seconds) to allow transient issues\nto pass. Increases after each retry by that same wait time as a\nform of backoff. Defaults to 0 (no wait).\n",
       "example": 10
     },
@@ -1123,9 +1125,10 @@
                   "action",
                   "repository",
                   "configuration",
-                  "everything"
+                  "everything",
+                  "data_source_dumps"
                 ],
-                "description": "Name for the point in borgmatic's execution that\nthe commands should be run before (required if\n\"after\" isn't set):\n * \"action\" runs before each action for each\nrepository.\n * \"repository\" runs before all actions for each\nrepository.\n * \"configuration\" runs before all actions and\nrepositories in the current configuration file.\n * \"everything\" runs before all configuration\nfiles.\n",
+                "description": "Name for the point in borgmatic's execution that\nthe commands should be run before (required if\n\"after\" isn't set):\n * \"action\" runs before each action for each\nrepository.\n * \"repository\" runs before all actions for each\nrepository.\n * \"configuration\" runs before all actions and\nrepositories in the current configuration file.\n * \"everything\" runs before all configuration\nfiles.\n * \"data_source_dumps\" runs before database dumps\nand filesystem snapshots for all data source\nhooks.\n",
                 "example": "action"
               },
               "when": {
@@ -1193,9 +1196,10 @@
                   "repository",
                   "configuration",
                   "everything",
+                  "data_source_dumps",
                   "error"
                 ],
-                "description": "Name for the point in borgmatic's execution that\nthe commands should be run after (required if\n\"before\" isn't set):\n * \"action\" runs after each action for each\nrepository.\n * \"repository\" runs after all actions for each\nrepository.\n * \"configuration\" runs after all actions and\nrepositories in the current configuration file.\n * \"everything\" runs after all configuration\nfiles.\n * \"error\" runs after an error occurs.\n",
+                "description": "Name for the point in borgmatic's execution that\nthe commands should be run after (required if\n\"before\" isn't set):\n * \"action\" runs after each action for each\nrepository.\n * \"repository\" runs after all actions for each\nrepository.\n * \"configuration\" runs after all actions and\nrepositories in the current configuration file.\n * \"everything\" runs after all configuration\nfiles.\n * \"data_source_dumps\" runs after database dumps\nand filesystem snapshots for all data source\nhooks.\n * \"error\" runs after an error occurs.\n",
                 "example": "action"
               },
               "when": {
@@ -3008,7 +3012,7 @@
         "ping_url": {
           "type": "string",
           "description": "Watchgoose ping URL or UUID to notify when a backup\nbegins, ends, errors, or to send only logs.\n",
-          "example": "https://watchgoose.com/your-uuid-here"
+          "example": "https://watchgoose.com/ping/your-uuid-here"
         },
         "verify_tls": {
           "type": "boolean",
@@ -3044,7 +3048,7 @@
         },
         "create_slug": {
           "type": "boolean",
-          "description": "Create the check if it does not exist. Only works with the\nslug URL scheme (https://watchgoose.com/<ping-key>/<slug> as\nopposed to https://watchgoose.com/<uuid>). Defaults to\nfalse.\n",
+          "description": "Create the check if it does not exist. Only works with the\nslug URL scheme\n(https://watchgoose.com/ping/<ping-key>/<slug> as opposed to\nhttps://watchgoose.com/ping/<uuid>). Defaults to false.\n",
           "example": true
         }
       },

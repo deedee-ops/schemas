@@ -55,18 +55,78 @@
               "nullable": true,
               "properties": {
                 "capacity": {
-                  "description": "Size of the PVC backing the mover's kopia cache (e.g. `10Gi`).",
+                  "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
                   "nullable": true,
                   "type": "string"
                 },
+                "contentCacheSize": {
+                  "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
+                  "nullable": true,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "percent"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "size"
+                      ]
+                    }
+                  ],
+                  "properties": {
+                    "percent": {
+                      "description": "Percent of the cache volume's `capacity` (1\u2013100). Needs a `capacity`, set on\nthis layer or inherited from `moverDefaults.cache`. Rounded down to whole MiB.",
+                      "format": "uint32",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "size": {
+                      "description": "An absolute size as a Kubernetes quantity (e.g. `1Gi`, `500Mi`). Rounded down\nto whole MiB; must be at least `1Mi` and, when a `capacity` is known, fit in it.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
                 "contentCacheSizeMb": {
-                  "description": "kopia content cache budget in MiB (`--content-cache-size-mb`).",
+                  "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                   "format": "int64",
                   "nullable": true,
                   "type": "integer"
                 },
+                "metadataCacheSize": {
+                  "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
+                  "nullable": true,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "percent"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "size"
+                      ]
+                    }
+                  ],
+                  "properties": {
+                    "percent": {
+                      "description": "Percent of the cache volume's `capacity` (1\u2013100). Needs a `capacity`, set on\nthis layer or inherited from `moverDefaults.cache`. Rounded down to whole MiB.",
+                      "format": "uint32",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "size": {
+                      "description": "An absolute size as a Kubernetes quantity (e.g. `1Gi`, `500Mi`). Rounded down\nto whole MiB; must be at least `1Mi` and, when a `capacity` is known, fit in it.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
                 "metadataCacheSizeMb": {
-                  "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`).",
+                  "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                   "format": "int64",
                   "nullable": true,
                   "type": "integer"
@@ -871,6 +931,11 @@
               "description": "Name of the mover `Job`.",
               "nullable": true,
               "type": "string"
+            },
+            "namespace": {
+              "description": "Namespace of the mover `Job` and its staged PVC when they are not in the\n`Snapshot`'s own namespace: set under the repository's\n`execution.mode: Central`, absent otherwise. Pinned before anything is\ncreated there, so cleanup finds the objects even after the repository's\n`execution` is edited or the repository is deleted.",
+              "nullable": true,
+              "type": "string"
             }
           },
           "type": "object",
@@ -972,6 +1037,51 @@
           "description": "Frozen recipe values at run time (scheduled/manual).",
           "nullable": true,
           "properties": {
+            "cache": {
+              "description": "The kopia cache budgets this run's mover was given, resolved from\n`mover.cache` (percent/size/MiB and the capacity defaults) against the cache\nvolume it mounted (#613). Absent on a `Snapshot` that predates the pin.",
+              "nullable": true,
+              "properties": {
+                "capacity": {
+                  "description": "The cache volume size the budgets were resolved against. Absent for an\n`emptyDir` cache, which has no fixed size.",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "claim": {
+                  "description": "The persistent cache PVC the mover mounted (`mode: Persistent`). Absent\nfor a per-run cache volume. Under `execution.mode: Central` the PVC is\nin the operator namespace, which is why the namespace is recorded.",
+                  "nullable": true,
+                  "properties": {
+                    "name": {
+                      "description": "Name of the `PersistentVolumeClaim`.",
+                      "type": "string"
+                    },
+                    "namespace": {
+                      "description": "Namespace of the `PersistentVolumeClaim`: the namespace the mover ran in.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "namespace"
+                  ],
+                  "type": "object",
+                  "additionalProperties": false
+                },
+                "contentCacheSizeMb": {
+                  "description": "The `--content-cache-size-mb` kopia was given; absent means kopia's own default.",
+                  "format": "int64",
+                  "nullable": true,
+                  "type": "integer"
+                },
+                "metadataCacheSizeMb": {
+                  "description": "The `--metadata-cache-size-mb` kopia was given; absent means kopia's own default.",
+                  "format": "int64",
+                  "nullable": true,
+                  "type": "integer"
+                }
+              },
+              "type": "object",
+              "additionalProperties": false
+            },
             "credentialProjection": {
               "description": "The recipe's `spec.credentialProjection` as it stood for this run.\n\nThe deletion path re-projects the mover's credentials, but the opt-in lives on the\n`SnapshotPolicy` \u2014 which a user may delete first. Pinning it here lets the finalizer\nhonor the opt-in that was actually in force, instead of reading an absent recipe as\n\"projection off\" and blocking on a Secret that was never meant to be namespace-local\n(#255). Absent only on a `Snapshot` that predates the pin or never ran; a run always\nwrites it, including `enabled: false`, so absent stays distinguishable from off.",
               "nullable": true,
@@ -1110,7 +1220,7 @@
               "type": "integer"
             },
             "storageClassName": {
-              "description": "StorageClass of the staged PVC \u2014 `spec.staging.storageClassName` when set,\nelse the source PVC's class. Pinned for observability (e.g. confirming a\nCephFS shallow-clone class actually took effect).",
+              "description": "StorageClass of the staged PVC \u2014 `spec.staging.storageClassName` when set,\nelse the source PVC's class, else (a statically-provisioned source) the class\nKopiur picked for the source's CSI driver. Pinned for observability (e.g. confirming a\nCephFS shallow-clone class actually took effect).",
               "nullable": true,
               "type": "string"
             },

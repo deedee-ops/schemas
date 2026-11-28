@@ -888,6 +888,25 @@
           "type": "object",
           "additionalProperties": false
         },
+        "execution": {
+          "description": "Where the backup movers of this repository's consumers run (absent =\neach consumer's own namespace). **Experimental**: `mode: Central`\ndepends on the alpha Kubernetes `CrossNamespaceVolumeDataSource` feature.",
+          "nullable": true,
+          "properties": {
+            "mode": {
+              "description": "`InNamespace` runs each mover beside the object it works for, in the\nconsumer's namespace. `Central` runs it in the operator namespace, so\nthat no mover pod and no repository credential enters the workload\nnamespace.\n\nA central backup of a PVC crosses namespaces through CSI: the operator\ncreates a temporary PVC in the operator namespace whose cross-namespace\n`dataSourceRef` names a `VolumeSnapshot` of the source\n(`copyMethod: Snapshot`, also for each member of a\n`groupBy: VolumeGroupSnapshot` group) or the source PVC itself\n(`copyMethod: Clone`), authorized by a `ReferenceGrant` it creates\nbeside that object. The mover mounts every source at a fixed path; the\npath kopia records (`sourcePathOverride` included) is unchanged.\n`copyMethod: Direct` on a PVC and a `stream` source cannot leave the\nworkload namespace, and an NFS source would be mounted outside the\nreach of that namespace's Pod Security rules: all three fail the\n`Snapshot` with the reason.\n\nA central restore fills a temporary PVC in the operator namespace, and\nits volume is then handed to the PVC that claims the `Restore`: one the\nuser wrote (`target.populator`), or one the operator creates\n(`target.pvc`, when no PVC of that name exists). A restore into an\nexisting PVC and a `target.streamExec` restore still run in the\nconsumer's namespace.\n\nVerification, pins and browse sessions read only the repository and\nrun in the operator namespace. A browse session is created by its user,\nwho therefore needs access to that namespace.\n\nIt needs, on the cluster: the repository's credential Secret(s) (and a\nfilesystem backend's PVC) in the operator namespace; and, for a backup\nof a PVC, the `CrossNamespaceVolumeDataSource` feature gate on\nkube-apiserver and kube-controller-manager, the same gate on the CSI\ndriver's external-provisioner, and the Gateway API `ReferenceGrant`\nCRD. A central mover's `mover.cache` of `mode: Persistent` keeps its\ncache PVC in the operator namespace, beside the mover.",
+              "enum": [
+                "InNamespace",
+                "Central"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
         "health": {
           "description": "Repository health thresholds (tunes the index-blob-count warning).",
           "nullable": true,
@@ -1007,18 +1026,78 @@
                   "nullable": true,
                   "properties": {
                     "capacity": {
-                      "description": "Size of the PVC backing the mover's kopia cache (e.g. `10Gi`).",
+                      "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
                       "nullable": true,
                       "type": "string"
                     },
+                    "contentCacheSize": {
+                      "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
+                      "nullable": true,
+                      "oneOf": [
+                        {
+                          "required": [
+                            "percent"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "size"
+                          ]
+                        }
+                      ],
+                      "properties": {
+                        "percent": {
+                          "description": "Percent of the cache volume's `capacity` (1\u2013100). Needs a `capacity`, set on\nthis layer or inherited from `moverDefaults.cache`. Rounded down to whole MiB.",
+                          "format": "uint32",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "size": {
+                          "description": "An absolute size as a Kubernetes quantity (e.g. `1Gi`, `500Mi`). Rounded down\nto whole MiB; must be at least `1Mi` and, when a `capacity` is known, fit in it.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object",
+                      "additionalProperties": false
+                    },
                     "contentCacheSizeMb": {
-                      "description": "kopia content cache budget in MiB (`--content-cache-size-mb`).",
+                      "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                       "format": "int64",
                       "nullable": true,
                       "type": "integer"
                     },
+                    "metadataCacheSize": {
+                      "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
+                      "nullable": true,
+                      "oneOf": [
+                        {
+                          "required": [
+                            "percent"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "size"
+                          ]
+                        }
+                      ],
+                      "properties": {
+                        "percent": {
+                          "description": "Percent of the cache volume's `capacity` (1\u2013100). Needs a `capacity`, set on\nthis layer or inherited from `moverDefaults.cache`. Rounded down to whole MiB.",
+                          "format": "uint32",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "size": {
+                          "description": "An absolute size as a Kubernetes quantity (e.g. `1Gi`, `500Mi`). Rounded down\nto whole MiB; must be at least `1Mi` and, when a `capacity` is known, fit in it.",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object",
+                      "additionalProperties": false
+                    },
                     "metadataCacheSizeMb": {
-                      "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`).",
+                      "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                       "format": "int64",
                       "nullable": true,
                       "type": "integer"
@@ -2334,18 +2413,78 @@
               "nullable": true,
               "properties": {
                 "capacity": {
-                  "description": "Size of the PVC backing the mover's kopia cache (e.g. `10Gi`).",
+                  "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
                   "nullable": true,
                   "type": "string"
                 },
+                "contentCacheSize": {
+                  "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
+                  "nullable": true,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "percent"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "size"
+                      ]
+                    }
+                  ],
+                  "properties": {
+                    "percent": {
+                      "description": "Percent of the cache volume's `capacity` (1\u2013100). Needs a `capacity`, set on\nthis layer or inherited from `moverDefaults.cache`. Rounded down to whole MiB.",
+                      "format": "uint32",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "size": {
+                      "description": "An absolute size as a Kubernetes quantity (e.g. `1Gi`, `500Mi`). Rounded down\nto whole MiB; must be at least `1Mi` and, when a `capacity` is known, fit in it.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
                 "contentCacheSizeMb": {
-                  "description": "kopia content cache budget in MiB (`--content-cache-size-mb`).",
+                  "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                   "format": "int64",
                   "nullable": true,
                   "type": "integer"
                 },
+                "metadataCacheSize": {
+                  "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
+                  "nullable": true,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "percent"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "size"
+                      ]
+                    }
+                  ],
+                  "properties": {
+                    "percent": {
+                      "description": "Percent of the cache volume's `capacity` (1\u2013100). Needs a `capacity`, set on\nthis layer or inherited from `moverDefaults.cache`. Rounded down to whole MiB.",
+                      "format": "uint32",
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "size": {
+                      "description": "An absolute size as a Kubernetes quantity (e.g. `1Gi`, `500Mi`). Rounded down\nto whole MiB; must be at least `1Mi` and, when a `capacity` is known, fit in it.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object",
+                  "additionalProperties": false
+                },
                 "metadataCacheSizeMb": {
-                  "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`).",
+                  "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                   "format": "int64",
                   "nullable": true,
                   "type": "integer"
@@ -4250,7 +4389,7 @@
           "additionalProperties": false
         },
         "suspend": {
-          "description": "Pause this cluster repository: skip connect/bootstrap and maintenance projection.",
+          "description": "Pause ALL new work against this cluster repository (backups, restores, maintenance, replication, seeding, verification); held work resumes once unsuspended.",
           "type": "boolean"
         }
       },
