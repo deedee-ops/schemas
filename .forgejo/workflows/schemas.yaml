@@ -17,7 +17,7 @@ permissions:
 jobs:
   main:
     name: Schemas
-    runs-on: ubuntu-latest
+    runs-on: default
     permissions:
       contents: read
       packages: write
