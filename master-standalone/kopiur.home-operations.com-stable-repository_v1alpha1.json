@@ -4543,7 +4543,7 @@
           "type": "string"
         },
         "resolvedCredentialVersion": {
-          "description": "`resourceVersion` of the password Secret observed at the last connect attempt.",
+          "description": "`resourceVersion` of the password Secret the controller last connected with.\n\nA `filesystem` backend with no `volume` connects inside the controller, which\nrecords the version it read at every attempt, failed ones included. Every\nother backend connects in a mover Job, which records the version read just\nbefore that Job was created, and only when the Job connected. A repository\nthat was already `Ready` before its mover connects recorded a version gets\nthe Secret's current version on its next reconcile.\n\nRead it together with `phase` and `observedGeneration`: it proves a connect\nonly while the repository is `Ready` for its current spec.",
           "nullable": true,
           "type": "string"
         },
