@@ -3154,9 +3154,14 @@
           "description": "Command to use instead of \"systemd-creds\". Only used as a\nfallback when borgmatic is run outside of a systemd service.\n",
           "example": "/usr/local/bin/systemd-creds"
         },
+        "encrypted_credentials_id": {
+          "type": "string",
+          "description": "Credentials ID to use for \"systemd-creds\". Corresponds to\nthe systemd service's \"LoadCredentialEncrypted\" value before\nthe colon, and must match the ID portion of the \"--name\"\nvalue (before the underscore) used to create each\ncredential. Only used as a fallback when borgmatic is run\noutside of a systemd service. Defaults to no ID.\n",
+          "example": "borgmatic"
+        },
         "encrypted_credentials_directory": {
           "type": "string",
-          "description": "Directory containing encrypted credentials for\n\"systemd-creds\" to use instead of\n\"/etc/credstore.encrypted\".\n",
+          "description": "Directory containing encrypted credentials for\n\"systemd-creds\". Corresponds to the systemd service's\n\"LoadCredentialEncrypted\" value after the colon. Only used\nas a fallback when borgmatic is run outside of a systemd\nservice. Defaults to \"/etc/credstore.encrypted\".\n",
           "example": "/path/to/credstore.encrypted"
         }
       },
