@@ -78,9 +78,8 @@ jobs:
       - name: Build HelmRelease schemas
         run: |-
           urlmaps=(
-            "https://raw.githubusercontent.com/cloudnative-pg/charts/refs/heads/main/charts/cluster/values.schema.json cloudnative-pg"
+            "https://raw.githubusercontent.com/cloudnative-pg/charts/refs/heads/main/charts/cloudnative-pg/values.schema.json cloudnative-pg"
             "https://code.forgejo.org/forgejo-helm/forgejo-helm/raw/commit/main/values.schema.json forgejo"
-            "https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/heads/main/dist/chart/values.schema.json pocket-id-operator"
           )
           for item in "${urlmaps[@]}"; do
             sed "s@{{ refURL }}@${item% *}@g" .forgejo/hr.template.json > "other/${item#* }-hr.json"
@@ -114,6 +113,7 @@ jobs:
           curl -o other/markdownlint.config.json https://raw.githubusercontent.com/DavidAnson/markdownlint/main/schema/markdownlint-config-schema.json
           curl -o other/sops.config.json https://raw.githubusercontent.com/chri11g6/sops-schema/refs/heads/master/sops.schema.json
           curl -o other/zizmor.json https://raw.githubusercontent.com/woodruffw/zizmor/main/support/zizmor.schema.json
+          curl -o other/pocket-id-operator-hr.json https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/heads/main/dist/schemas/helmrelease_v2_pocket-id-operator.json
 
           cat <<EOF | tee other/labels.json
           {
