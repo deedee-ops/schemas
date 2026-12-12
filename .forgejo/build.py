@@ -2,7 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "pyyaml==6.0.3",
+#   "pyyaml==6.0.4",
 # ]
 # ///
 """Build the schemas published at schemas.ajgon.casa.
