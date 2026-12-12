@@ -10,7 +10,12 @@
     ":dependencyDashboard",
     ":disableRateLimiting",
   ],
-  dependencyDashboardTitle: "Renovate Dashboard 🤖",
+  dependencyDashboard: {
+    title: "Renovate Dashboard 🤖",
+  },
+  pep723: {
+    managerFilePatterns: ["/^\\.forgejo/build\\.py$/"],
+  },
   packageRules: [
     {
       matchUpdateTypes: ["major"],

@@ -1,0 +1,65 @@
+---
+# Inputs of build.py. Everything outside .forgejo/ and dotfiles is generated:
+# the build replaces it on every run.
+#
+# CRDs come from the cluster (`kubectl get crds`), as <group>/<kind>_<version>.json.
+
+# Kubernetes core kinds, as <kind>-<group>-<version>.json (they $ref yannh's _definitions.json).
+kubernetes:
+  url: https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/master/{name}
+  names:
+    - clusterrolebinding-rbac-v1.json
+    - clusterrole-rbac-v1.json
+    - configmap-v1.json
+    - cronjob-batch-v1.json
+    - deployment-apps-v1.json
+    - horizontalpodautoscaler-autoscaling-v2.json
+    - mutatingadmissionpolicy-admissionregistration-v1.json
+    - mutatingadmissionpolicybinding-admissionregistration-v1.json
+    - namespace-v1.json
+    - persistentvolumeclaim-v1.json
+    - priorityclass-scheduling-v1.json
+    - resourceclaimtemplate-resource-v1.json
+    - rolebinding-rbac-v1.json
+    - role-rbac-v1.json
+    - secret-v1.json
+    - serviceaccount-v1.json
+    - service-v1.json
+    - storageclass-storage-v1.json
+    - validatingadmissionpolicy-admissionregistration-v1.json
+    - validatingadmissionpolicybinding-admissionregistration-v1.json
+
+# other/<name>-hr.json: the cluster's HelmRelease v2 schema, with spec.values pointing to the chart's values schema.
+helmreleases:
+  cert-manager: https://raw.githubusercontent.com/cert-manager/cert-manager/refs/heads/master/deploy/charts/cert-manager/values.schema.json
+  cilium: https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/install/kubernetes/cilium/values.schema.json
+  cloudnative-pg: https://raw.githubusercontent.com/cloudnative-pg/charts/refs/heads/main/charts/cloudnative-pg/values.schema.json
+  external-dns: https://raw.githubusercontent.com/kubernetes-sigs/external-dns/refs/heads/master/charts/external-dns/values.schema.json
+  external-secrets: https://raw.githubusercontent.com/external-secrets/external-secrets/refs/heads/main/deploy/charts/external-secrets/values.schema.json
+  flux-instance: https://raw.githubusercontent.com/controlplaneio-fluxcd/charts/refs/heads/main/charts/flux-instance/values.schema.json
+  flux-operator: https://raw.githubusercontent.com/controlplaneio-fluxcd/charts/refs/heads/main/charts/flux-operator/values.schema.json
+  forgejo: https://code.forgejo.org/forgejo-helm/forgejo-helm/raw/commit/main/values.schema.json
+  kopiur: https://raw.githubusercontent.com/home-operations/kopiur/refs/heads/main/deploy/helm/kopiur/values.schema.json
+  kromgo: https://raw.githubusercontent.com/home-operations/kromgo/refs/heads/main/charts/kromgo/values.schema.json
+  trust-manager: https://raw.githubusercontent.com/cert-manager/trust-manager/refs/heads/main/deploy/charts/trust-manager/values.schema.json
+
+# Plain downloads, path: url. YAML sources are converted to JSON. Relative $refs are downloaded too, next to the file.
+files:
+  other/ansible.json: https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/ansible.json
+  other/ansible-inventory.json: https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/inventory.json
+  other/ansible-lint-config.json: https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/ansible-lint-config.json
+  other/ansible-meta.json: https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/meta.json
+  other/ansible-requirements.json: https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/requirements.json
+  other/ansible-vars.json: https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/vars.json
+  other/app-template-hr.json: https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+  other/blocky.config.json: https://raw.githubusercontent.com/0xERR0R/blocky/main/docs/config.schema.json
+  other/borgmatic.config.json: https://raw.githubusercontent.com/borgmatic-collective/borgmatic/main/borgmatic/config/schema.yaml
+  other/docker-compose.json: https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+  other/kromgo.config.json: https://raw.githubusercontent.com/home-operations/kromgo/main/config.schema.json
+  other/markdownlint.config.json: https://raw.githubusercontent.com/DavidAnson/markdownlint/main/schema/markdownlint-config-schema.json
+  other/pocket-id-operator-hr.json: https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/heads/main/dist/schemas/helmrelease_v2_pocket-id-operator.json
+  other/recyclarr.config.json: https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/config-schema.json
+  other/recyclarr.settings.json: https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/settings-schema.json
+  other/sops.config.json: https://raw.githubusercontent.com/chri11g6/sops-schema/refs/heads/master/sops.schema.json
+  other/talos.config.json: https://raw.githubusercontent.com/siderolabs/talos/refs/heads/main/pkg/machinery/config/schemas/config.schema.json
+  other/zizmor.json: https://raw.githubusercontent.com/woodruffw/zizmor/main/support/zizmor.schema.json

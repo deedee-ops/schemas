@@ -9,18 +9,18 @@ name: Schemas
     branches:
       - master
     paths:
-      - .forgejo/workflows/schemas.yaml
-env:
-  UV_SYSTEM_PYTHON: "1"
+      - .forgejo/**
+concurrency:
+  group: schemas
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   main:
-    name: Schemas
+    name: Build and publish
     runs-on: default
     permissions:
-      contents: read
-      packages: write
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,124 +32,32 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: false
-      - name: Setup Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: 3.15.x
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26.x
-      - name: Install Python Dependencies and clean up old manifests
+      - name: Install rclone
         run: |-
-          uv pip install pyyaml requests
-          rm -rf *
-          mkdir -p other
-      # yamllint disable rule:line-length
-      - name: Build k8s raw manifests schemas
-        run: |-
-          for manifest in clusterrolebinding-rbac-v1.json \
-                          clusterrole-rbac-v1.json \
-                          configmap-v1.json \
-                          cronjob-batch-v1.json \
-                          deployment-apps-v1.json \
-                          horizontalpodautoscaler-autoscaling-v2.json \
-                          mutatingadmissionpolicy-admissionregistration-v1.json \
-                          mutatingadmissionpolicybinding-admissionregistration-v1.json \
-                          namespace-v1.json \
-                          persistentvolumeclaim-v1.json \
-                          priorityclass-scheduling-v1.json \
-                          resourceclaimtemplate-resource-v1.json \
-                          rolebinding-rbac-v1.json \
-                          role-rbac-v1.json \
-                          secret-v1.json \
-                          serviceaccount-v1.json \
-                          service-v1.json \
-                          storageclass-storage-v1.json \
-                          validatingadmissionpolicy-admissionregistration-v1.json \
-                          validatingadmissionpolicybinding-admissionregistration-v1.json; do
-            curl -o "${manifest}" "https://raw.githubusercontent.com/yannh/kubernetes-json-schema/refs/heads/master/master/${manifest}"
-          done
-      - name: Build k8s CRD manifests schemas
-        run: |-
-          curl -fsSL https://raw.githubusercontent.com/datreeio/CRDs-catalog/43e4407642d4c37683c88711f37caa6c9c20ca40/Utilities/crd-extractor.sh | bash
-
-          cp -r "$HOME/.datree/crdSchemas"/* .
-      - name: Build HelmRelease schemas
-        run: |-
-          urlmaps=(
-            "https://raw.githubusercontent.com/cloudnative-pg/charts/refs/heads/main/charts/cloudnative-pg/values.schema.json cloudnative-pg"
-            "https://code.forgejo.org/forgejo-helm/forgejo-helm/raw/commit/main/values.schema.json forgejo"
-          )
-          for item in "${urlmaps[@]}"; do
-            sed "s@{{ refURL }}@${item% *}@g" .forgejo/hr.template.json > "other/${item#* }-hr.json"
-          done
-          curl -o other/app-template-hr.json https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
-          for ref in https://raw.githubusercontent.com/cert-manager/cert-manager/refs/heads/master/deploy/charts/cert-manager/values.schema.json \
-                     https://raw.githubusercontent.com/cert-manager/trust-manager/refs/heads/main/deploy/charts/trust-manager/values.schema.json \
-                     https://raw.githubusercontent.com/external-secrets/external-secrets/refs/heads/main/deploy/charts/external-secrets/values.schema.json \
-                     https://raw.githubusercontent.com/controlplaneio-fluxcd/charts/refs/heads/main/charts/flux-operator/values.schema.json \
-                     https://raw.githubusercontent.com/controlplaneio-fluxcd/charts/refs/heads/main/charts/flux-instance/values.schema.json \
-                     https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/install/kubernetes/cilium/values.schema.json \
-                     https://raw.githubusercontent.com/home-operations/kromgo/refs/heads/main/charts/kromgo/values.schema.json \
-                     https://raw.githubusercontent.com/home-operations/kopiur/refs/heads/main/deploy/helm/kopiur/values.schema.json \
-                     https://raw.githubusercontent.com/kubernetes-sigs/external-dns/refs/heads/master/charts/external-dns/values.schema.json; do \
-            sed "s@{{ refURL }}@${ref}@g" .forgejo/hr.template.json > "other/$(echo "${ref}" | sed -E 's@/[^/]+$@@' | awk -F/ '{print $NF}')-hr.json"
-          done
-      - name: Build other schemas
-        run: |-
-          curl -o other/ansible.json https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/ansible.json
-          curl -o other/ansible-inventory.json https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/inventory.json
-          curl -o other/ansible-meta.json https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/meta.json
-          curl -o other/ansible-requirements.json https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/requirements.json
-          curl -o other/ansible-vars.json https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/vars.json
-          curl -o other/ansible-lint-config.json https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/ansible-lint-config.json
-          curl -o other/blocky.config.json https://raw.githubusercontent.com/0xERR0R/blocky/main/docs/config.schema.json
-          curl -o other/docker-compose.json https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
-          curl -o other/kromgo.config.json https://raw.githubusercontent.com/home-operations/kromgo/main/config.schema.json
-          curl -o other/recyclarr.config.json https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/config-schema.json
-          curl -o other/recyclarr.settings.json https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/settings-schema.json
-          curl -o other/talos.config.json https://raw.githubusercontent.com/siderolabs/talos/refs/heads/main/pkg/machinery/config/schemas/config.schema.json
-          curl -o other/markdownlint.config.json https://raw.githubusercontent.com/DavidAnson/markdownlint/main/schema/markdownlint-config-schema.json
-          curl -o other/sops.config.json https://raw.githubusercontent.com/chri11g6/sops-schema/refs/heads/master/sops.schema.json
-          curl -o other/zizmor.json https://raw.githubusercontent.com/woodruffw/zizmor/main/support/zizmor.schema.json
-          curl -o other/pocket-id-operator-hr.json https://raw.githubusercontent.com/aclerici38/pocket-id-operator/refs/heads/main/dist/schemas/helmrelease_v2_pocket-id-operator.json
-
-          cat <<EOF | tee other/labels.json
-          {
-            "\$schema": "http://json-schema.org/draft-07/schema",
-            "\$id": "homelab-labels",
-            "type": "array",
-            "items": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "properties": {
-                    "name": {
-                      "description": "Name of the label.",
-                      "type": "string"
-                    },
-                    "color": {
-                      "description": "Color of the label.",
-                      "type": "string",
-                      "pattern": "^[0-9a-f]{6}$"
-                    }
-                  },
-                  "required": ["name", "color"]
-                }
-              ],
-              "required": []
-            }
-          }
-          EOF
-
-          python3 -c "import requests, yaml, json; print(json.dumps(yaml.safe_load(requests.get('https://raw.githubusercontent.com/borgmatic-collective/borgmatic/main/borgmatic/config/schema.yaml').text), indent=2))" > other/borgmatic.config.json
-      # yamllint enable rule:line-length
-      - name: Commit Changes
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+      - name: Build schemas
+        run: uv run .forgejo/build.py
+      - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6 # v7.3.1
         with:
           commit_message: "feat: update schemas"
           commit_user_name: "RoboDexo2000[bot]"
           commit_user_email: "150604236+robodexo2000[bot]@users.noreply.github.com"
           commit_author: "RoboDexo2000 <150604236+RoboDexo2000[bot]@users.noreply.github.com>"
+      # Publishing happens here and not in a workflow of its own: a push made with the Actions
+      # token starts no workflows, so a separate one would never see the commit above.
+      - name: Publish
+        env:
+          RCLONE_CONFIG_DUFS_TYPE: webdav
+          RCLONE_CONFIG_DUFS_URL: http://dufs-schemas
+          RCLONE_CONFIG_DUFS_VENDOR: other
+          RCLONE_CONFIG_DUFS_USER: ci
+          DUFS_PASSWORD: ${{ secrets.DUFS_PASSWORD }}
+        run: |-
+          RCLONE_CONFIG_DUFS_PASS="$(rclone obscure "${DUFS_PASSWORD}")"
+          export RCLONE_CONFIG_DUFS_PASS
+          rclone sync . dufs: \
+            --exclude '/.*' \
+            --exclude '/.*/**' \
+            --stats-one-line -v
