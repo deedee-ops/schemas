@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "type": ["null", "object"],
+  "additionalProperties": false,
+  "description": "Configuration for custom format groups from TRaSH Guides. Groups with default: true are auto-synced when using guide-backed quality profiles.",
+  "properties": {
+    "skip": {
+      "type": ["null", "array"],
+      "description": "Trash IDs of CF groups to skip (opt-out of auto-synced default groups).",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "add": {
+      "type": ["null", "array"],
+      "description": "CF groups to explicitly add (for non-default groups or groups not auto-matched to your profiles).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A custom format group from the TRaSH Guides. Groups bundle related custom formats together with recommended settings.",
+        "required": ["trash_id"],
+        "properties": {
+          "trash_id": {
+            "type": "string",
+            "description": "The trash_id of a custom format group from the TRaSH Guides."
+          },
+          "assign_scores_to": {
+            "type": ["null", "array"],
+            "description": "One or more quality profiles to assign scores to. If omitted, uses all guide-backed profiles.",
+            "items": {
+              "$ref": "profile-reference.json"
+            }
+          },
+          "select_all": {
+            "type": "boolean",
+            "default": false,
+            "description": "Include all custom formats in the group regardless of their default status. Mutually exclusive with 'select'."
+          },
+          "select": {
+            "type": ["null", "array"],
+            "description": "Non-default custom formats to additionally include. Required CFs are always included. Mutually exclusive with 'select_all'.",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclude": {
+            "type": ["null", "array"],
+            "description": "Default custom formats to exclude. Required CFs cannot be excluded.",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

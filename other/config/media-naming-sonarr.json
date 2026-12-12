@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "type": ["null", "object"],
+  "additionalProperties": false,
+  "properties": {
+    "season": { "type": "string" },
+    "series": { "type": "string" },
+    "episodes": {
+      "type": ["null", "object"],
+      "additionalProperties": false,
+      "properties": {
+        "rename": { "type": "boolean" },
+        "standard": { "type": "string" },
+        "daily": { "type": "string" },
+        "anime": { "type": "string" }
+      }
+    }
+  }
+}
