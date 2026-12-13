@@ -111,13 +111,41 @@ def replace_int_or_string(data):
     for key, value in data.items():
         if isinstance(value, dict):
             if value.get("format") == "int-or-string":
-                value = {"oneOf": [{"type": "string"}, {"type": "integer"}]}
+                value = {"oneOf": [{"type": "string"}, {"type": "integer"}]} | (
+                    {"nullable": True} if value.get("nullable") is True else {}
+                )
             else:
                 value = replace_int_or_string(value)
         elif isinstance(value, list):
             value = [replace_int_or_string(item) for item in value]
         new[key] = value
     return new
+
+
+# OpenAPI 3.0 `nullable: true` is no JSON Schema keyword, so validators ignore it and reject every
+# null. Fold it into the type instead. Only a boolean is the keyword: under `properties` the key
+# `nullable` can also be the name of a field, with a schema as its value.
+def nullable(data):
+    if isinstance(data, list):
+        return [nullable(item) for item in data]
+    if not isinstance(data, dict):
+        return data
+    data = {key: nullable(value) for key, value in data.items()}
+    if not isinstance(data.get("nullable"), bool):
+        return data
+    if data.pop("nullable"):
+        kind = data.get("type")
+        if isinstance(kind, str):
+            data["type"] = [kind, "null"]
+        elif isinstance(kind, list) and "null" not in kind:
+            data["type"] = [*kind, "null"]
+        elif kind is None:
+            for combinator in ("oneOf", "anyOf"):
+                if combinator in data:
+                    data[combinator] = [*data[combinator], {"type": "null"}]
+        if "enum" in data and None not in data["enum"]:
+            data["enum"] = [*data["enum"], None]
+    return data
 
 
 def crd_schemas(crds: dict) -> dict[str, bytes]:
@@ -129,7 +157,7 @@ def crd_schemas(crds: dict) -> dict[str, bytes]:
             if schema is None:
                 continue
             name = f"{spec['group']}/{spec['names']['kind']}_{version['name']}.json".lower()
-            files[name] = dump(replace_int_or_string(additional_properties(copy.deepcopy(schema), skip=True)))
+            files[name] = dump(nullable(replace_int_or_string(additional_properties(copy.deepcopy(schema), skip=True))))
     if not files:
         raise RuntimeError("no CRD schemas found")
     return files
