@@ -27,7 +27,6 @@
           "properties": {
             "keystone": {
               "description": "The spec for Keystone",
-              "nullable": true,
               "properties": {
                 "acceptedRoles": {
                   "description": "The roles requires to serve requests.",
@@ -42,8 +41,10 @@
                 },
                 "revocationInterval": {
                   "description": "NOT IMPLEMENTED: This setting has no effect.",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "serviceUserSecretName": {
                   "description": "The name of the secret containing the credentials for the service user account used by RGW. It has to be in the same namespace as the object store resource.",
@@ -51,8 +52,10 @@
                 },
                 "tokenCacheSize": {
                   "description": "The maximum number of entries in each Keystone token cache.",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "url": {
                   "description": "The URL for the Keystone server.",
@@ -64,7 +67,10 @@
                 "serviceUserSecretName",
                 "url"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
@@ -73,7 +79,6 @@
         },
         "dataPool": {
           "description": "The data pool settings",
-          "nullable": true,
           "properties": {
             "application": {
               "description": "The application name to set on the pool. Only expected to be set for rgw pools.",
@@ -86,25 +91,34 @@
                 "passive",
                 "aggressive",
                 "force",
-                ""
+                "",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "crushRoot": {
               "description": "The root of the crush hierarchy utilized by the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "deviceClass": {
               "description": "The device class the OSD should set to for use in the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "enableCrushUpdates": {
               "description": "Allow rook operator to change the pool CRUSH tunables once the pool is created",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "enableRBDStats": {
               "description": "EnableRBDStats is used to enable gathering of statistics for all RBD images in the pool",
@@ -213,7 +227,6 @@
                 },
                 "peers": {
                   "description": "Peers represents the peers spec",
-                  "nullable": true,
                   "properties": {
                     "secretNames": {
                       "description": "SecretNames represents the Kubernetes Secret names to add rbd-mirror or cephfs-mirror peers",
@@ -223,7 +236,10 @@
                       "type": "array"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "snapshotSchedules": {
@@ -258,13 +274,14 @@
                 "type": "string"
               },
               "description": "Parameters is a list of properties to enable on a given pool",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "quotas": {
               "description": "The quota settings",
-              "nullable": true,
               "properties": {
                 "maxBytes": {
                   "description": "MaxBytes represents the quota in bytes\nDeprecated in favor of MaxSize",
@@ -282,7 +299,10 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "replicated": {
@@ -290,7 +310,6 @@
               "properties": {
                 "hybridStorage": {
                   "description": "HybridStorage represents hybrid storage tier settings",
-                  "nullable": true,
                   "properties": {
                     "primaryDeviceClass": {
                       "description": "PrimaryDeviceClass represents high performance tier (for example SSD or NVME) for Primary OSD",
@@ -307,7 +326,10 @@
                     "primaryDeviceClass",
                     "secondaryDeviceClass"
                   ],
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "replicasPerFailureDomain": {
@@ -345,7 +367,6 @@
               "properties": {
                 "mirror": {
                   "description": "HealthCheckSpec represents the health check of an object store bucket",
-                  "nullable": true,
                   "properties": {
                     "disabled": {
                       "type": "boolean"
@@ -358,7 +379,10 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
@@ -367,7 +391,10 @@
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "defaultRealm": {
@@ -376,7 +403,6 @@
         },
         "gateway": {
           "description": "The rgw pod info",
-          "nullable": true,
           "properties": {
             "additionalVolumeMounts": {
               "description": "AdditionalVolumeMounts allows additional volumes to be mounted to the RGW pod.\nThe root directory for each additional volume mount is `/var/rgw`.\nExample: for an additional mount at subPath `ldap`, mounted from a secret that has key\n`bindpass.secret`, the file would reside at `/var/rgw/ldap/bindpass.secret`.\nAnyone who can edit this field can mount any host path, or any Secret in the namespace, into\nthe RGW pod.",
@@ -872,19 +898,25 @@
                 "type": "string"
               },
               "description": "The annotations-related configuration to add/set on each Pod related object.",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "caBundleRef": {
               "description": "The name of the secret that stores custom ca-bundle with root and intermediate certificates.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "dashboardEnabled": {
               "description": "Whether rgw dashboard is enabled for the rgw daemon. If not set, the rgw dashboard will be enabled.",
-              "nullable": true,
-              "type": "boolean",
+              "type": [
+                "boolean",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "disableMultisiteSyncTraffic": {
@@ -909,33 +941,40 @@
                 "x-kubernetes-map-type": "atomic",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "hostNetwork": {
               "description": "Whether host networking is enabled for the rgw daemon. If not set, the network settings from the cluster CR will be applied.",
-              "nullable": true,
-              "type": "boolean",
+              "type": [
+                "boolean",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "instances": {
               "description": "The number of pods in the rgw replicaset.",
               "format": "int32",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "labels": {
               "additionalProperties": {
                 "type": "string"
               },
               "description": "The labels-related configuration to add/set on each Pod related object.",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "opsLogSidecar": {
               "description": "Enable enhanced operation Logs for S3 in a sidecar named ops-log",
-              "nullable": true,
               "properties": {
                 "resources": {
                   "description": "Resources represents the way to specify resource requirements for the ops-log sidecar",
@@ -1003,11 +1042,13 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "placement": {
-              "nullable": true,
               "properties": {
                 "nodeAffinity": {
                   "properties": {
@@ -1784,7 +1825,10 @@
                   "type": "array"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true,
               "additionalProperties": false
             },
@@ -1818,7 +1862,6 @@
             },
             "resources": {
               "description": "The resource requirements for the rgw pods",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims,\nthat are used by this container.\n\nThis field depends on the\nDynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -1879,7 +1922,10 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true,
               "additionalProperties": false
             },
@@ -1888,16 +1934,20 @@
                 "type": "string"
               },
               "description": "RgwCommandFlags sets Ceph RGW config values for the gateway clients that serve this object\nstore. Values are modified at RGW startup, resulting in RGW pod restarts.\nThis feature is intended for advanced users. It allows breaking configurations to be easily\napplied. Use with caution.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "rgwConfig": {
               "additionalProperties": {
                 "type": "string"
               },
               "description": "RgwConfig sets Ceph RGW config values for the gateway clients that serve this object store.\nValues are modified at runtime without RGW restart.\nThis feature is intended for advanced users. It allows breaking configurations to be easily\napplied. Use with caution.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "rgwConfigFromSecret": {
               "additionalProperties": {
@@ -1925,20 +1975,23 @@
                 "additionalProperties": false
               },
               "description": "RgwConfigFromSecret works exactly like RgwConfig but takes config value from Secret Key reference.\nValues are modified at runtime without RGW restart.\nThis feature is intended for advanced users. It allows breaking configurations to be easily\napplied. Use with caution.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "securePort": {
               "description": "The port the rgw service will be listening on (https)",
               "format": "int32",
               "maximum": 65535,
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "service": {
               "description": "The configuration related to add/set on each rgw service.",
-              "nullable": true,
               "properties": {
                 "annotations": {
                   "additionalProperties": {
@@ -1964,21 +2017,28 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "sslCertificateRef": {
               "description": "The name of the secret that stores the ssl certificate for secure rgw connections",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "healthCheck": {
           "description": "The RGW health probes",
-          "nullable": true,
           "properties": {
             "readinessProbe": {
               "description": "ProbeSpec is a wrapper around Probe so it can be enabled or disabled for a Ceph daemon",
@@ -2330,16 +2390,17 @@
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "hosting": {
           "description": "Hosting settings for the object store.\nA common use case for hosting configuration is to inform Rook of endpoints that support DNS\nwildcards, which in turn allows virtual host-style bucket addressing.",
-          "nullable": true,
           "properties": {
             "advertiseEndpoint": {
               "description": "AdvertiseEndpoint is the default endpoint Rook will return for resources dependent on this\nobject store. This endpoint will be returned to CephObjectStoreUsers, Object Bucket Claims,\nand COSI Buckets/Accesses.\nBy default, Rook returns the endpoint for the object store's Kubernetes service using HTTPS\nwith `gateway.securePort` if it is defined (otherwise, HTTP with `gateway.port`).",
-              "nullable": true,
               "properties": {
                 "dnsName": {
                   "description": "DnsName is the DNS name (in RFC-1123 format) of the endpoint.\nIf the DNS name corresponds to an endpoint with DNS wildcard support, do not include the\nwildcard itself in the list of hostnames.\nE.g., use \"mystore.example.com\" instead of \"*.mystore.example.com\".",
@@ -2363,7 +2424,10 @@
                 "port",
                 "useTls"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "dnsNames": {
@@ -2374,12 +2438,14 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "metadataPool": {
           "description": "The metadata pool settings",
-          "nullable": true,
           "properties": {
             "application": {
               "description": "The application name to set on the pool. Only expected to be set for rgw pools.",
@@ -2392,25 +2458,34 @@
                 "passive",
                 "aggressive",
                 "force",
-                ""
+                "",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "crushRoot": {
               "description": "The root of the crush hierarchy utilized by the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "deviceClass": {
               "description": "The device class the OSD should set to for use in the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "enableCrushUpdates": {
               "description": "Allow rook operator to change the pool CRUSH tunables once the pool is created",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "enableRBDStats": {
               "description": "EnableRBDStats is used to enable gathering of statistics for all RBD images in the pool",
@@ -2519,7 +2594,6 @@
                 },
                 "peers": {
                   "description": "Peers represents the peers spec",
-                  "nullable": true,
                   "properties": {
                     "secretNames": {
                       "description": "SecretNames represents the Kubernetes Secret names to add rbd-mirror or cephfs-mirror peers",
@@ -2529,7 +2603,10 @@
                       "type": "array"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "snapshotSchedules": {
@@ -2564,13 +2641,14 @@
                 "type": "string"
               },
               "description": "Parameters is a list of properties to enable on a given pool",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "quotas": {
               "description": "The quota settings",
-              "nullable": true,
               "properties": {
                 "maxBytes": {
                   "description": "MaxBytes represents the quota in bytes\nDeprecated in favor of MaxSize",
@@ -2588,7 +2666,10 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "replicated": {
@@ -2596,7 +2677,6 @@
               "properties": {
                 "hybridStorage": {
                   "description": "HybridStorage represents hybrid storage tier settings",
-                  "nullable": true,
                   "properties": {
                     "primaryDeviceClass": {
                       "description": "PrimaryDeviceClass represents high performance tier (for example SSD or NVME) for Primary OSD",
@@ -2613,7 +2693,10 @@
                     "primaryDeviceClass",
                     "secondaryDeviceClass"
                   ],
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "replicasPerFailureDomain": {
@@ -2651,7 +2734,6 @@
               "properties": {
                 "mirror": {
                   "description": "HealthCheckSpec represents the health check of an object store bucket",
-                  "nullable": true,
                   "properties": {
                     "disabled": {
                       "type": "boolean"
@@ -2664,7 +2746,10 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
@@ -2673,7 +2758,10 @@
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "preservePoolsOnDelete": {
@@ -2698,48 +2786,64 @@
                 ],
                 "type": "string"
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "s3": {
               "description": "The spec for S3",
-              "nullable": true,
               "properties": {
                 "authUseKeystone": {
                   "description": "Whether to use Keystone for authentication. This option maps directly to the rgw_s3_auth_use_keystone option. Enabling it allows generating S3 credentials via an OpenStack API call, see the docs. If not given, the defaults of the corresponding RGW option apply.",
-                  "nullable": true,
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 },
                 "enabled": {
                   "description": "Deprecated: use protocol.enableAPIs instead.\nWhether to enable S3. This defaults to true (even if protocols.s3 is not present in the CRD). This maintains backwards compatibility \u2013 by default S3 is enabled.",
-                  "nullable": true,
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "swift": {
               "description": "The spec for Swift",
-              "nullable": true,
               "properties": {
                 "accountInUrl": {
                   "description": "Whether or not the Swift account name should be included in the Swift API URL. If set to false (the default), then the Swift API will listen on a URL formed like http://host:port/<rgw_swift_url_prefix>/v1. If set to true, the Swift API URL will be http://host:port/<rgw_swift_url_prefix>/v1/AUTH_<account_name>. You must set this option to true (and update the Keystone service catalog) if you want radosgw to support publicly-readable containers and temporary URLs.",
-                  "nullable": true,
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 },
                 "urlPrefix": {
                   "description": "The URL prefix for the Swift API, to distinguish it from the S3 API endpoint. The default is swift, which makes the Swift API available at the URL http://host:port/swift/v1 (or http://host:port/swift/v1/AUTH_%(tenant_id)s if rgw swift account in url is enabled).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "versioningEnabled": {
                   "description": "Enables the Object Versioning of OpenStack Object Storage API. This allows clients to put the X-Versions-Location attribute on containers that should be versioned.",
-                  "nullable": true,
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
@@ -2748,7 +2852,6 @@
         },
         "security": {
           "description": "Security represents security settings",
-          "nullable": true,
           "properties": {
             "cipherSuites": {
               "description": "CipherSuites specifies the cipher suites used during the TLS handshake for TLS v1.3.\nEach value must be a valid OpenSSL cipher suite name.\nSee https://docs.openssl.org/master/man1/openssl-ciphers/",
@@ -2770,7 +2873,6 @@
             },
             "keyRotation": {
               "description": "KeyRotation defines options for Key Rotation.",
-              "nullable": true,
               "properties": {
                 "enabled": {
                   "default": false,
@@ -2782,20 +2884,24 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "kms": {
               "description": "KeyManagementService is the main Key Management option",
-              "nullable": true,
               "properties": {
                 "connectionDetails": {
                   "additionalProperties": {
                     "type": "string"
                   },
                   "description": "ConnectionDetails contains the KMS connection details (address, port etc)",
-                  "nullable": true,
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "x-kubernetes-preserve-unknown-fields": true
                 },
                 "tokenSecretName": {
@@ -2803,20 +2909,24 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "s3": {
               "description": "The settings for supporting AWS-SSE:S3 with RGW",
-              "nullable": true,
               "properties": {
                 "connectionDetails": {
                   "additionalProperties": {
                     "type": "string"
                   },
                   "description": "ConnectionDetails contains the KMS connection details (address, port etc)",
-                  "nullable": true,
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "x-kubernetes-preserve-unknown-fields": true
                 },
                 "tokenSecretName": {
@@ -2824,7 +2934,10 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "sslOptions": {
@@ -2874,12 +2987,14 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "sharedPools": {
           "description": "The pool information when configuring RADOS namespaces in existing pools.",
-          "nullable": true,
           "properties": {
             "dataPoolName": {
               "description": "The data pool used for creating RADOS namespaces in the object store",
@@ -2971,12 +3086,14 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "zone": {
           "description": "The multisite info",
-          "nullable": true,
           "properties": {
             "name": {
               "description": "CephObjectStoreZone name this CephObjectStore is part of",
@@ -2986,7 +3103,10 @@
           "required": [
             "name"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         }
       },
@@ -3068,15 +3188,19 @@
               "items": {
                 "type": "string"
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "secure": {
               "items": {
                 "type": "string"
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             }
           },
           "type": "object",
@@ -3086,8 +3210,10 @@
           "additionalProperties": {
             "type": "string"
           },
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "message": {
           "maxLength": 500,

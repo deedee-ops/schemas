@@ -70,20 +70,26 @@
             "distributed": {
               "maximum": 1,
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "export": {
               "maximum": 256,
               "minimum": -1,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "random": {
               "maximum": 1,
               "minimum": 0,
-              "nullable": true,
-              "type": "number"
+              "type": [
+                "number",
+                "null"
+              ]
             }
           },
           "type": "object",
@@ -122,8 +128,10 @@
           "additionalProperties": {
             "type": "string"
           },
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "message": {
           "maxLength": 500,

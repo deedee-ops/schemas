@@ -40,7 +40,6 @@
         },
         "capabilities": {
           "description": "Additional admin-level capabilities for the Ceph object store user",
-          "nullable": true,
           "properties": {
             "accounts": {
               "description": "Add capabilities for user to manage accounts. Documented in https://docs.ceph.com/en/latest/radosgw/admin/?#add-remove-admin-capabilities\nNote: Only supported from Ceph Squid (v19.2.3) onwards",
@@ -223,7 +222,10 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "clusterNamespace": {
@@ -325,18 +327,21 @@
         },
         "quotas": {
           "description": "ObjectUserQuotaSpec can be used to set quotas for the object store user to limit their usage. See the [Ceph docs](https://docs.ceph.com/en/latest/radosgw/admin/?#quota-management) for more",
-          "nullable": true,
           "properties": {
             "maxBuckets": {
               "description": "Maximum bucket limit for the ceph user",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "maxObjects": {
               "description": "Maximum number of objects across all the user's buckets",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "maxSize": {
               "anyOf": [
@@ -345,15 +350,20 @@
                 },
                 {
                   "type": "string"
+                },
+                {
+                  "type": "null"
                 }
               ],
               "description": "Maximum size limit of all objects across all the user's buckets\nSee https://pkg.go.dev/k8s.io/apimachinery/pkg/api/resource#Quantity for more info.",
-              "nullable": true,
               "pattern": "^(\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\\+|-)?(([0-9]+(\\.[0-9]*)?)|(\\.[0-9]+))))?$",
               "x-kubernetes-int-or-string": true
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "secretTemplate": {
@@ -452,8 +462,10 @@
           "additionalProperties": {
             "type": "string"
           },
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "keys": {
           "items": {
@@ -478,8 +490,10 @@
             "x-kubernetes-map-type": "atomic",
             "additionalProperties": false
           },
-          "nullable": true,
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "observedGeneration": {
           "description": "ObservedGeneration is the latest generation observed by the controller.",

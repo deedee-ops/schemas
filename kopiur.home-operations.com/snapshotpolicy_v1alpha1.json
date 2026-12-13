@@ -8,19 +8,23 @@
           "description": "Whether a discovered snapshot whose resolved identity matches a live\n`SnapshotPolicy` is automatically adopted \u2014 re-attached (stamped with that\npolicy's config label, `status.origin` flipped to `Adopted`) so GFS\nretention governs it and eventually prunes it, instead of it sitting in the\ncatalog forever as an immortal `discovered` row.",
           "enum": [
             "Adopt",
-            "Ignore"
+            "Ignore",
+            null
           ],
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "compression": {
           "description": "Compression algorithm + per-extension opt-outs.",
-          "nullable": true,
           "properties": {
             "compressor": {
               "description": "kopia compressor name (e.g. `zstd`); absent leaves kopia's default.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "neverCompress": {
               "description": "Filename globs to leave uncompressed (e.g. already-compressed media).",
@@ -30,7 +34,10 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "copyMethod": {
@@ -45,7 +52,6 @@
         },
         "credentialProjection": {
           "description": "Opt-in credential-Secret projection into each backup mover's namespace (default off).",
-          "nullable": true,
           "properties": {
             "enabled": {
               "default": false,
@@ -53,7 +59,10 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "defaultDeletionPolicy": {
@@ -62,14 +71,16 @@
           "enum": [
             "Delete",
             "Retain",
-            "Orphan"
+            "Orphan",
+            null
           ],
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "deletion": {
           "description": "Deletion semantics for the `Snapshot` CRs carrying this recipe's config label.",
-          "nullable": true,
           "properties": {
             "onPolicyDelete": {
               "default": "Retain",
@@ -81,12 +92,14 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "errorHandling": {
           "description": "Backup-side error handling: let a snapshot complete-with-errors instead of failing outright.",
-          "nullable": true,
           "properties": {
             "failFast": {
               "description": "Abort the snapshot at the first error instead of collecting and\ncontinuing (`snapshot create --fail-fast`; kopia default: false). This\nis a `snapshot create` argv flag, not a `policy set` knob, but lives\nbeside its semantic opposites (`ignore*Errors`) for discoverability.",
@@ -105,7 +118,10 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "extraArgs": {
@@ -117,7 +133,6 @@
         },
         "files": {
           "description": "Paths/patterns kopia should skip while snapshotting.",
-          "nullable": true,
           "properties": {
             "ignoreCacheDirs": {
               "description": "Honor `CACHEDIR.TAG`.",
@@ -142,7 +157,10 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "groupBy": {
@@ -150,14 +168,16 @@
           "description": "Multi-PVC grouping strategy. Defaults to a consistent group snapshot across\nall PVCs; set `None` *explicitly* to accept independent per-PVC snapshots,\nbecause a silent per-PVC fallback would produce inconsistent backups.",
           "enum": [
             "VolumeGroupSnapshot",
-            "None"
+            "None",
+            null
           ],
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "hooks": {
           "description": "Pre/post snapshot hooks that run in the workload, not the mover.",
-          "nullable": true,
           "properties": {
             "afterSnapshot": {
               "description": "Hooks run (in order) after the snapshot completes \u2014 e.g. resuming the workload.",
@@ -186,8 +206,10 @@
                     "properties": {
                       "body": {
                         "description": "Optional request body.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "continueOnFailure": {
                         "description": "If `true`, a failed request does not abort the backup (default: abort).",
@@ -218,13 +240,17 @@
                       },
                       "method": {
                         "description": "HTTP method (default `POST`).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "timeout": {
                         "description": "Max time to wait for the response (Go duration string).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "url": {
                         "description": "Target URL to call.",
@@ -251,8 +277,10 @@
                       },
                       "timeout": {
                         "description": "Max time to wait for the Job to complete (Go duration string).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -273,8 +301,10 @@
                       },
                       "container": {
                         "description": "Which container within the matched pod; absent uses the first/only container.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "continueOnFailure": {
                         "description": "If `true`, a failed hook does not abort the backup (default: abort).",
@@ -326,8 +356,10 @@
                       },
                       "timeout": {
                         "description": "Max time to wait for the command (Go duration string, e.g. `2m`).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -369,8 +401,10 @@
                     "properties": {
                       "body": {
                         "description": "Optional request body.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "continueOnFailure": {
                         "description": "If `true`, a failed request does not abort the backup (default: abort).",
@@ -401,13 +435,17 @@
                       },
                       "method": {
                         "description": "HTTP method (default `POST`).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "timeout": {
                         "description": "Max time to wait for the response (Go duration string).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "url": {
                         "description": "Target URL to call.",
@@ -434,8 +472,10 @@
                       },
                       "timeout": {
                         "description": "Max time to wait for the Job to complete (Go duration string).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -456,8 +496,10 @@
                       },
                       "container": {
                         "description": "Which container within the matched pod; absent uses the first/only container.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "continueOnFailure": {
                         "description": "If `true`, a failed hook does not abort the backup (default: abort).",
@@ -509,8 +551,10 @@
                       },
                       "timeout": {
                         "description": "Max time to wait for the command (Go duration string, e.g. `2m`).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -526,30 +570,38 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "identity": {
           "description": "Identity overrides \u2014 what kopia records as `username@hostname:path`.",
-          "nullable": true,
           "properties": {
             "hostname": {
               "description": "Override the `hostname` portion of `username@hostname:path`; absent uses the resolved default.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "username": {
               "description": "Override the `username` portion of `username@hostname:path`; absent uses the resolved default.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "kopiaArgs": {
           "description": "Per-command escape hatch for kopia flags Kopiur does not model yet, appended\nto the named command. Only flags kopia's table marks unmodeled or\nlog-only are accepted; anything Kopiur models (use the field), owns or\nforbids is refused at admission with the reason and the field to use.",
-          "nullable": true,
           "properties": {
             "policySet": {
               "description": "Appended to `kopia policy set` for each source's policy. The same list as\nthe legacy `spec.extraArgs`; set one of the two.",
@@ -566,16 +618,17 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "mover": {
           "description": "Per-recipe mover overrides (resources, cache, security context, placement).\nPlacement (`nodeSelector`/`tolerations`/`affinity`) applies to this\npolicy's backup movers AND its verification pods; under\n`execution.mode: Central` recipe `tolerations` are refused.",
-          "nullable": true,
           "properties": {
             "affinity": {
               "description": "Pod affinity for this recipe's movers. Replaces `moverDefaults.affinity` as a whole\nvalue. When RWO co-location finds the node the volume is held or attached on (and\nits mode is not `Disabled`), it AND-merges that node pin into this affinity, so a\nrecipe affinity that excludes the node leaves the mover unschedulable.",
-              "nullable": true,
               "properties": {
                 "nodeAffinity": {
                   "description": "Describes node affinity scheduling rules for the pod.",
@@ -1307,21 +1360,24 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "cache": {
               "description": "Override the repository's [`CacheDefaults`] for this recipe's movers.",
-              "nullable": true,
               "properties": {
                 "capacity": {
                   "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "contentCacheSize": {
                   "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -1346,18 +1402,22 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "contentCacheSizeMb": {
                   "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "metadataCacheSize": {
                   "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -1382,36 +1442,48 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "metadataCacheSizeMb": {
                   "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "mode": {
                   "description": "How a mover's kopia cache volume is provisioned.",
                   "enum": [
                     "Ephemeral",
-                    "Persistent"
+                    "Persistent",
+                    null
                   ],
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "storageClassName": {
                   "description": "StorageClass for the cache PVC; absent uses the cluster default.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "inheritSecurityContextFrom": {
               "description": "Copy the UID/GID security context from a live workload rather than hard-coding it.\n\nRequires the workload to pin `runAsUser` (container or pod level): a UID that comes\nfrom the container image's `USER` line is invisible in the pod spec and cannot be\ninherited \u2014 the mover would silently run as its own image's UID instead.\n\nMay be combined with `securityContext`/`podSecurityContext`, which override it\nfield-wise and act as the fallback when no workload pod can be resolved.",
-              "nullable": true,
               "oneOf": [
                 {
                   "required": [
@@ -1435,8 +1507,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched consumer pod to inherit from; absent uses the first/only.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object",
@@ -1451,8 +1525,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched pod; absent uses the first/only container.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "podSelector": {
                       "description": "Label selector matching the workload pod(s) to read context/hooks from.",
@@ -1506,7 +1582,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "nodeSelector": {
@@ -1514,12 +1593,13 @@
                 "type": "string"
               },
               "description": "Pod `nodeSelector` for this recipe's movers. Replaces `moverDefaults.nodeSelector`\nas a whole value; keys are not merged.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "podSecurityContext": {
               "description": "Pod security context for the mover (notably `fsGroup` for group-writable restore\nvolumes). Same layering as `securityContext`: highest layer, merged field-wise, and\ncombinable with `inheritSecurityContextFrom`.",
-              "nullable": true,
               "properties": {
                 "appArmorProfile": {
                   "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows.",
@@ -1666,17 +1746,21 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "privilegedMode": {
               "description": "Opt-in, namespace-gated privileged mode. Never changes the UID. When the mover runs\nas root (`runAsUser: 0`), adds the capabilities the operation needs on top of\n`drop: [ALL]`: `DAC_OVERRIDE` for a backup (read files owned by any uid/gid);\n`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID` for a restore (reproduce original\nownership). Grants nothing for maintenance, or when the mover does not run as\nroot (capabilities are inert for non-root); set `runAsUser: 0` yourself.",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "resources": {
               "description": "Resource requests/limits for the mover container.",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -1717,12 +1801,14 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "securityContext": {
               "description": "Container security context for the mover; merged field-wise over the hardened base,\n`moverDefaults`, and any inherited context \u2014 this is the highest layer, so every field\nset here wins. Combines with `inheritSecurityContextFrom`: fields you set override the\nworkload's, fields you omit are inherited, and this context stands in alone when\ninheritance cannot resolve a pod.",
-              "nullable": true,
               "properties": {
                 "allowPrivilegeEscalation": {
                   "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
@@ -1858,7 +1944,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "tolerations": {
@@ -1891,22 +1980,28 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "ttlSecondsAfterFinished": {
               "description": "Per-recipe override of `Job.spec.ttlSecondsAfterFinished` so finished Jobs self-GC.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "preflight": {
           "description": "Named CEL preconditions evaluated before each backup run; opt-in (absent \u21d2\nno preflight). A failing check holds the `Snapshot` in `Pending`\n(`PreflightFailed`) and, after `timeout`, fails it.",
-          "nullable": true,
           "properties": {
             "checks": {
               "description": "Checks that must **all** pass (AND) before the backup launches. An empty\nlist is an inert no-op (symmetric with `verification` absent).",
@@ -1919,8 +2014,10 @@
                   },
                   "message": {
                     "description": "Optional human message surfaced alongside the check name when it blocks.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "name": {
                     "description": "Stable identifier surfaced in the `Snapshot`'s status when this check blocks\n(e.g. `maintenance-fresh`). Unique within the policy.",
@@ -1941,11 +2038,16 @@
             },
             "timeout": {
               "description": "How long to hold a `Snapshot` in `Pending` while a check is unsatisfied\nbefore failing it (Go-style duration like `10m` or `1h`; default `10m`). A\nzero duration (`0`/`0s`) holds indefinitely (never fail on preflight).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "repositories": {
@@ -1968,8 +2070,10 @@
               },
               "namespace": {
                 "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -1984,7 +2088,6 @@
         },
         "repository": {
           "description": "Discriminated reference to a `Repository` or `ClusterRepository`.\nMutually exclusive with `repositories` (exactly one of the two is set).",
-          "nullable": true,
           "properties": {
             "kind": {
               "default": "Repository",
@@ -2001,64 +2104,83 @@
             },
             "namespace": {
               "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
             "name"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "retention": {
           "description": "GFS retention, enforced by the operator pruning `Snapshot` CRs.",
-          "nullable": true,
           "properties": {
             "keepAnnual": {
               "description": "Keep one snapshot per year for the most-recent N years.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "keepDaily": {
               "description": "Keep one snapshot per day for the most-recent N days.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "keepHourly": {
               "description": "Keep one snapshot per hour for the most-recent N hours.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "keepLatest": {
               "description": "Keep the N most-recent snapshots regardless of age.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "keepMonthly": {
               "description": "Keep one snapshot per month for the most-recent N months.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "keepWeekly": {
               "description": "Keep one snapshot per week for the most-recent N weeks.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "sources": {
@@ -2068,12 +2190,13 @@
             "properties": {
               "acknowledgeLiveMutation": {
                 "description": "Acknowledges that `copyMethod: Direct` + `readOnly: false` lets the kubelet\nrecursively `chgrp` the **live** volume to the mover's `fsGroup` and make it\ngroup-writable \u2014 permanently, while the workload is running. Required for that\ncombination alone.\n\nIgnored (not rejected) otherwise: it is an acknowledgement, never harmful to\ncarry, and rejecting a stale one would make switching `copyMethod` between\n`Direct` and `Snapshot`/`Clone` a two-step edit in both directions.",
-                "nullable": true,
-                "type": "boolean"
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "nfs": {
                 "description": "An inline NFS export to back up directly. Mutually exclusive with `pvc`/`pvcSelector`/`stream`.",
-                "nullable": true,
                 "properties": {
                   "path": {
                     "description": "Exported path on the NFS server (e.g. `/export/kopia` or `/mnt/eros/Media`).",
@@ -2088,12 +2211,14 @@
                   "path",
                   "server"
                 ],
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false
               },
               "pvc": {
                 "description": "Single PVC by name. Mutually exclusive with `pvcSelector`/`nfs`.",
-                "nullable": true,
                 "properties": {
                   "name": {
                     "description": "Name of the `PersistentVolumeClaim` to back up (in the `SnapshotPolicy`'s namespace).",
@@ -2103,16 +2228,17 @@
                 "required": [
                   "name"
                 ],
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false
               },
               "pvcSelector": {
                 "description": "Label/namespace selector matching many PVCs. Mutually exclusive with `pvc`/`nfs`.",
-                "nullable": true,
                 "properties": {
                   "labelSelector": {
                     "description": "Standard Kubernetes label selector matching the PVCs to include.",
-                    "nullable": true,
                     "properties": {
                       "matchExpressions": {
                         "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
@@ -2152,12 +2278,14 @@
                         "type": "object"
                       }
                     },
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "additionalProperties": false
                   },
                   "namespaceSelector": {
                     "description": "Namespace scope; only the policy's own namespace is allowed (a mover can only mount PVCs there).",
-                    "nullable": true,
                     "properties": {
                       "matchNames": {
                         "description": "Namespace names; may only name the policy's own namespace (empty means the same).",
@@ -2167,38 +2295,50 @@
                         "type": "array"
                       }
                     },
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "additionalProperties": false
                   }
                 },
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false
               },
               "readOnly": {
                 "default": true,
                 "description": "Mount the source read-only (default `true`; kopia only ever reads it).\n\nSet `false` **only** to make `fsGroup` work on the source. The kubelet applies\n`fsGroup` by recursively `chgrp`-ing the volume and adding group-write \u2014 and it\nskips that walk entirely on a read-only mount, which is why a mover\n`fsGroup`/`fsGroupChangePolicy` otherwise has no effect here. Under\n`copyMethod: Snapshot`/`Clone` the walk rewrites the throwaway staged PVC and\nnever touches your data. Under `copyMethod: Direct` it rewrites the LIVE volume,\nwhich requires `acknowledgeLiveMutation`.\n\nNot supported on an `nfs` source: the kubelet does not apply `fsGroup` to\nin-tree NFS volumes at all, so a read-write mount would grant nothing.",
-                "nullable": true,
-                "type": "boolean"
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "sourcePathOverride": {
                 "description": "What kopia records as the source path (default `/pvc/<name>`, or the NFS export `path`).\n\nOn a `pvcSelector` source this is a footgun. It is ONE literal path, so\nit works only while the selector matches exactly one PVC; the moment a\nsecond PVC matches, both would land on that same kopia source, merging\ntheir histories into one stream where they also prune each other, so the\nBACKUP is refused at run time and no further snapshots are minted for\nthat source.\n\nWatch the failed schedule fire, not verification: the earlier snapshots\nremain at that path, so verification keeps passing while backups have\nstopped. (Verification only fails on a path that never received a\nbackup.) Prefer `sourcePathStrategy`, which derives a distinct path per\nPVC, or put the override on its own `pvc:` source.",
                 "maxLength": 4096,
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "sourcePathStrategy": {
                 "default": "PvcName",
                 "description": "How a selector-matched PVC's source path is derived. Only relevant for\n`pvcSelector` sources, where one recipe expands to many PVCs and each needs a\ndistinct kopia source path. Defaults to `PvcName`.",
                 "enum": [
                   "PvcName",
-                  "PvcNamespacedName"
+                  "PvcNamespacedName",
+                  null
                 ],
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "stream": {
                 "description": "Capture a command's standard output as one virtual file \u2014 a logical backup\n(`pg_dumpall`, `mysqldump`, \u2026) rather than a volume copy. Mutually exclusive\nwith `pvc`/`pvcSelector`/`nfs`. No volume is mounted; the mover execs the\ncommand in a running workload Pod and streams its stdout straight into kopia.",
-                "nullable": true,
                 "properties": {
                   "fileName": {
                     "description": "Name of the single virtual file stored in the snapshot (e.g. `postgres.sql`).\n\nMust be ONE file name: no `/`, and not `.` or `..`. kopia stores this string\nverbatim as the entry name and does not sanitize it, so a path-shaped value\nwould make a later `kopia restore` write OUTSIDE its destination directory.",
@@ -2219,8 +2359,10 @@
                       },
                       "container": {
                         "description": "Container to exec in; absent uses the Pod's default container.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "podSelector": {
                         "description": "Standard label selector identifying the workload Pod, resolved in the\n`SnapshotPolicy`'s (or `Restore`'s) own namespace. Must not be empty \u2014 an\nempty selector matches every Pod in the namespace.",
@@ -2269,8 +2411,10 @@
                       "timeout": {
                         "default": "1h",
                         "description": "Go duration bounding the command (e.g. `2h`; default `1h`). On expiry the\ncommand is abandoned and the run fails, leaving no snapshot behind.\n\nThe same bound applies whether this exec is a backup's producer or a\n`streamExec` restore's consumer.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -2285,7 +2429,10 @@
                   "fileName",
                   "workloadExec"
                 ],
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false
               }
             },
@@ -2303,7 +2450,6 @@
         },
         "staging": {
           "description": "Staging knobs for `copyMethod: Snapshot`/`Clone` (e.g. how long to wait for\nthe CSI capture to become ready before failing the backup).",
-          "nullable": true,
           "properties": {
             "accessModes": {
               "description": "Access modes for the staged PVC. Empty \u21d2 copy the source PVC's modes.\n`[ReadOnlyMany]` pairs with snapshot-backed read-only classes (e.g. CephFS\n`backingSnapshot`); the mover mounts the staged PVC read-only to match, and\nrejects it at admission if a source sets `readOnly: false` (a read-only stage\ncannot be mounted read-write).",
@@ -2321,16 +2467,23 @@
             },
             "storageClassName": {
               "description": "StorageClass for the **staged PVC** \u2014 the temporary PVC restored from the\nCSI `VolumeSnapshot` (`copyMethod: Snapshot`) or cloned from the source\n(`copyMethod: Clone`). Absent \u21d2 the staged PVC copies the source PVC's\nclass. A statically-provisioned source whose class can't provision its CSI\ndriver (no class, a class with no StorageClass object, or a\n`kubernetes.io/no-provisioner` placeholder) instead gets a StorageClass of\nthe driver named in its bound PV \u2014 the only one, else the cluster default\namong several (set this field when neither exists; `copyMethod: Clone`\ncan't stage such a source). Must belong to the **same CSI driver** as the\nsource (staging fails fast on a mismatch). Flagship use: a rook-ceph CephFS class with\n`backingSnapshot: \"true\"`, which mounts the snapshot shallowly\n(metadata-only, near-instant, read-only) instead of running a full\nsubvolume clone that can take many minutes on small-file-heavy volumes.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "timeout": {
               "description": "How long each staging phase may take before the backup is failed (Go-style\nduration like `10m` or `1h`; default `10m`): first the staged\n`VolumeSnapshot` becoming `readyToUse` (measured from its creation), then \u2014\non an `Immediate`-binding StorageClass \u2014 the staged PVC binding (a fresh\nbudget measured from the PVC's creation, covering the CSI restore/clone).\nA transient CSI/snapshot-controller error during either wait is retried,\nnever fatal on its own \u2014 only this deadline fails staging. A zero duration\n(`0`/`0s`) waits indefinitely. Raise this for backends whose snapshots or\nclones take long (e.g. cloud snapshots of large volumes, CephFS full clones\nof small-file-heavy volumes).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "suspend": {
@@ -2339,57 +2492,69 @@
         },
         "upload": {
           "description": "Upload parallelism (kopia's `--max-parallel-snapshots` / `--max-parallel-file-reads`).",
-          "nullable": true,
           "properties": {
             "forceHashPercent": {
               "description": "`snapshot create --force-hash`: re-read and re-hash this percentage of files\n(0\u2013100) even when their size and modification time match the previous\nsnapshot. kopia normally reuses the previous snapshot's content for such a\nfile without reading it, so a file rewritten in place without its mtime\nmoving (MariaDB/InnoDB's `ib_logfile0`, Aria logs) is backed up STALE.\n`100` is the only value that guarantees every file is read; lower values\npick files at random and only bound how stale one can get. Costs a full\nread of the volume per snapshot (uploads stay deduplicated). Absent:\nkopia's default, 0.",
               "format": "uint8",
               "maximum": 100,
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "limitMb": {
               "description": "`snapshot create --upload-limit-mb`: abort the snapshot once this many\nMB have been uploaded (kopia default: 0 \u2014 unlimited). Named `limitMb`\nrather than `uploadLimitMb` to avoid the `upload.uploadLimitMb` stutter;\nlike `failFast`, this is a `snapshot create` argv flag, not a `policy\nset` knob, but lives here beside its parallelism siblings.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "maxParallelFileReads": {
               "description": "`--max-parallel-file-reads`: file-read concurrency within a snapshot.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "maxParallelSnapshots": {
               "description": "`--max-parallel-snapshots`: how many sources snapshot concurrently.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "verification": {
           "description": "First-class backup verification; opt-in (absent \u21d2 no verification runs).",
-          "nullable": true,
           "properties": {
             "deep": {
               "description": "Schedule + knobs for the rarer scratch-restore test; absent \u21d2 no deep verification.",
-              "nullable": true,
               "properties": {
                 "capacity": {
                   "description": "Size of the ephemeral scratch PVC (e.g. `10Gi`); absent falls back to a node-ephemeral `emptyDir`.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "parallel": {
                   "description": "`restore --parallel`: restore parallelism for the scratch-restore (deep verify\nIS a restore under the hood); absent leaves kopia's default.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "schedule": {
                   "description": "Cron + jitter for the deep restore-test (e.g. weekly).",
@@ -2400,13 +2565,17 @@
                     },
                     "jitter": {
                       "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "timezone": {
                       "description": "IANA timezone the cron is evaluated in (e.g. `America/Chicago`); absent uses\nthe enclosing schedule's timezone, else the controller default (UTC).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -2417,51 +2586,62 @@
                 },
                 "storageClassName": {
                   "description": "StorageClass for the ephemeral scratch PVC; absent uses the cluster default (only with `capacity`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "schedule"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "quick": {
               "description": "Quick (blob-level) verification tier; absent \u21d2 no quick verification. Its cron\nlives under `quick.schedule` (matching `deep.schedule`), see [`QuickVerification`].",
-              "nullable": true,
               "properties": {
                 "fileParallelism": {
                   "description": "`--file-parallelism`: parallelism for file verification (kopia default: unset).",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "fileQueueLength": {
                   "description": "`--file-queue-length`: queue length for file verification (kopia default: 20000).",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "maxErrors": {
                   "description": "`--max-errors`: stop after this many errors (kopia default: 0, meaning stop\nat the first error).",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "parallel": {
                   "description": "`--parallel`: verification parallelism (kopia default: 8).",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "schedule": {
                   "description": "Cron + jitter + timezone for the frequent blob-level verify; absent \u21d2 quick tier disabled.",
-                  "nullable": true,
                   "properties": {
                     "cron": {
                       "description": "The cron expression, parsed by `croner`; may contain an `H` placeholder for deterministic jitter.",
@@ -2469,46 +2649,65 @@
                     },
                     "jitter": {
                       "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "timezone": {
                       "description": "IANA timezone the cron is evaluated in (e.g. `America/Chicago`); absent uses\nthe enclosing schedule's timezone, else the controller default (UTC).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
                     "cron"
                   ],
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "successExpr": {
               "description": "CEL pass/fail predicate over the verify result; applies to both tiers.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "verifyFilesPercent": {
               "description": "How many files `quick` verifies fully (`--verify-files-percent`); absent leaves kopia's default.",
               "format": "uint8",
               "maximum": 255,
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "volumeSnapshotClassName": {
           "description": "`VolumeSnapshotClass` used when `copyMethod` snapshots/clones the source. Absent or\nempty both mean auto-select the default class for the source PVC's CSI driver, so a\nGitOps-templated value (Flux/Kustomize `${VAR}`) is safe when the variable is unset.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "type": "object",
@@ -2522,77 +2721,98 @@
     },
     "status": {
       "description": "Observed state of a `SnapshotPolicy`.",
-      "nullable": true,
       "properties": {
         "adoption": {
           "description": "Summary of automatic adoption of discovered snapshots into this recipe.",
-          "nullable": true,
           "properties": {
             "lastAdoptedCount": {
               "description": "Number of discovered `Snapshot` CRs adopted by the last adoption pass.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastAdoptionAt": {
               "description": "RFC3339 timestamp of the last adoption pass that adopted at least one snapshot.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastScanMatched": {
               "description": "Discovered snapshots whose kopia identity matched this policy at the most\nrecent adoption pass, counted BEFORE the own-id and retention filters \u2014\nso it reads \"history relevant to me exists in the catalog\", independent\nof whether that pass adopted anything. A multi-repository policy SUMS\nthis across the ready repositories of the pass. `0` together with\n`lastScanUnmatched: 0` means the catalog was empty at that pass; absent\nmeans no adoption pass has run yet. Neutral inventory, not a verdict:\n`0` matched beside a non-zero `lastScanUnmatched` is the ordinary shape\nof a new policy on a shared repository, and is also what a\npost-disaster-recovery identity mismatch looks like \u2014 compare\n`status.resolved.identity` with the pre-disaster configuration to tell\nthem apart.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastScanUnmatched": {
               "description": "Discovered snapshots the most recent adoption pass saw that did NOT match\nthis policy's identity (other policies' or other clusters' history in a\nshared repository). Same counting rules as `lastScanMatched`: pre-filter,\nsummed across a multi-repository policy's ready repositories, `0`/`0`\nfor an empty catalog, absent when no pass has run.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "scanRequestedAt": {
               "description": "RFC3339 token echoing an in-flight on-demand adoption scan request for\nthis policy's identity; cleared once honored.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "scanRequestedIdentity": {
               "description": "The resolved kopia identity the requested scan was scoped to, pinned at\nrequest time so a later identity-changing edit can't retarget an\nin-flight scan.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "skippedByRetention": {
               "description": "Identity-matching discovered snapshots the last adoption pass left\ndiscovered because `spec.retention` would prune them immediately under\nthe effective `deletionPolicy` (`Retain`/`Orphan` \u2014 a CR-only prune that\nwould re-discover and re-adopt forever). `0`/absent when nothing was\nwithheld. See the `AdoptionSkippedByRetention` event for the levers.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "totalAdopted": {
               "description": "Running total of `Snapshot` CRs ever adopted into this recipe.",
               "format": "uint64",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "cache": {
           "description": "State of this recipe's persistent mover-cache PVCs.",
-          "nullable": true,
           "properties": {
             "resetRequestHonored": {
               "description": "The value of the `kopiur.home-operations.com/cache-reset-requested-at`\nannotation the controller last acted on: it deleted this recipe's\npersistent cache PVCs for that request. A request is honored once, so\nthe annotation can stay on the object.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "conditions": {
@@ -2641,32 +2861,38 @@
         },
         "lastSuccessfulSnapshot": {
           "description": "RFC3339 timestamp of the most recent successful child `Snapshot` from this recipe.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "lastVerified": {
           "description": "RFC3339 timestamp of the most recent successful verification (any tier).\n\nVerification runs once per (repository x source) cell: a\n`spec.repositories` fan-out adds the repository dimension, and a\n`pvcSelector` source adds one cell per matched PVC (each has its own\nkopia source path, so each needs its own verification).\n\n* one repository AND a non-selector source (`pvc`/`nfs`): stamped\n  directly by the verify mover, exactly as before;\n* otherwise \u2014 a `spec.repositories` fan-out, or ANY `pvcSelector` source\n  (including one currently matching a single PVC): computed by the\n  controller as the MINIMUM across the CURRENT cells (\"everything is\n  verified as of T\"), and absent until EVERY current cell has verified at\n  least once \u2014 a partially verified policy must not display a reassuring\n  timestamp.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "observedGeneration": {
           "description": "`metadata.generation` last reconciled, for staleness detection.",
           "format": "int64",
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "repositorySummary": {
           "description": "Human-readable summary of the policy's repository target(s) for the\n`Repositories` print column: the comma-joined repository names (the one\nname for the single-repo shape), capped near a kubectl column width\nwith a `+N` overflow marker. Written by the controller.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "resolved": {
           "description": "What would be passed to kopia \u2014 pinned at admission.",
-          "nullable": true,
           "properties": {
             "identity": {
               "description": "The resolved `username@hostname` identity.",
-              "nullable": true,
               "properties": {
                 "hostname": {
                   "description": "The final `hostname` kopia records, fixed at admission.",
@@ -2674,8 +2900,10 @@
                 },
                 "sourcePath": {
                   "description": "The resolved snapshot source path, when applicable (`username@hostname:path`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "username": {
                   "description": "The final `username` kopia records, fixed at admission.",
@@ -2686,7 +2914,10 @@
                 "hostname",
                 "username"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "repositories": {
@@ -2696,7 +2927,6 @@
                 "properties": {
                   "identity": {
                     "description": "The `username@hostname` identity resolved under this repository's\n`identityDefaults`; absent when it could not be resolved (the guard\ntreats an absent baseline as \"no baseline\" and degrades to allow for\nthat member only).",
-                    "nullable": true,
                     "properties": {
                       "hostname": {
                         "description": "The final `hostname` kopia records, fixed at admission.",
@@ -2704,8 +2934,10 @@
                       },
                       "sourcePath": {
                         "description": "The resolved snapshot source path, when applicable (`username@hostname:path`).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "username": {
                         "description": "The final `username` kopia records, fixed at admission.",
@@ -2716,7 +2948,10 @@
                       "hostname",
                       "username"
                     ],
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "additionalProperties": false
                   },
                   "repository": {
@@ -2737,8 +2972,10 @@
                       },
                       "namespace": {
                         "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -2763,13 +3000,17 @@
                 "properties": {
                   "pvc": {
                     "description": "`namespace/name` of the PVC, as kopia sees it.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "sourcePath": {
                     "description": "The source path kopia records for this PVC.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object",
@@ -2778,32 +3019,43 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "retention": {
           "description": "Summary of GFS retention pruning against this config's `Snapshot` CRs.",
-          "nullable": true,
           "properties": {
             "activeSnapshotCount": {
               "description": "CRs currently inside the GFS window.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastPruneAt": {
               "description": "RFC3339 timestamp of the last prune pass.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastPruneDeleted": {
               "description": "Number of `Snapshot` CRs deleted by the last prune pass.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "verification": {
@@ -2813,8 +3065,10 @@
             "properties": {
               "lastVerified": {
                 "description": "RFC3339 timestamp of the most recent successful verification (any tier)\nagainst THIS repository; absent until its first successful verify.\n\nWhen the policy's source is a `pvcSelector`, this is the MINIMUM across\nthat repository's matched PVCs, and absent until every one of them has\nverified \u2014 a repository whose volumes are only partly verified must not\nlook fully verified.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "repository": {
                 "description": "The repository this record covers, normalized\n([`normalized_repository_ref`](crate::common::normalized_repository_ref))\nso it re-resolves from anywhere.",
@@ -2834,8 +3088,10 @@
                   },
                   "namespace": {
                     "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -2861,7 +3117,10 @@
           "type": "object"
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false
     }
   },

@@ -17,7 +17,6 @@
       "properties": {
         "rados": {
           "description": "RADOS is the Ganesha RADOS specification",
-          "nullable": true,
           "properties": {
             "namespace": {
               "description": "The namespace inside the Ceph pool (set by 'pool') where shared NFS-Ganesha config is stored.\nThis setting is deprecated as it is internally set to the name of the CephNFS.",
@@ -28,16 +27,17 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "security": {
           "description": "Security allows specifying security configurations for the NFS cluster",
-          "nullable": true,
           "properties": {
             "kerberos": {
               "description": "Kerberos configures NFS-Ganesha to secure NFS client connections with Kerberos.",
-              "nullable": true,
               "properties": {
                 "configFiles": {
                   "description": "ConfigFiles defines where the Kerberos configuration should be sourced from. Config files\nwill be placed into the `/etc/krb5.conf.rook/` directory.\n\nIf this is left empty, Rook will not add any files. This allows you to manage the files\nyourself however you wish. For example, you may build them into your custom Ceph container\nimage or use the Vault agent injector to securely add the files via annotations on the\nCephNFS spec (passed to the NFS server pods).\n\nRook configures Kerberos to log to stderr. We suggest removing logging sections from config\nfiles to avoid consuming unnecessary disk space from logging to files.",
@@ -999,12 +999,14 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "sssd": {
               "description": "SSSD enables integration with System Security Services Daemon (SSSD). SSSD can be used to\nprovide user ID mapping from a number of sources. See https://sssd.io for more information\nabout the SSSD project.",
-              "nullable": true,
               "properties": {
                 "sidecar": {
                   "description": "Sidecar tells Rook to run SSSD in a sidecar alongside the NFS-Ganesha server in each NFS pod.",
@@ -2057,11 +2059,17 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "server": {
@@ -2076,14 +2084,18 @@
                 "type": "string"
               },
               "description": "The annotations-related configuration to add/set on each Pod related object.",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "hostNetwork": {
               "description": "Whether host networking is enabled for the Ganesha server. If not set, the network settings from the cluster CR will be applied.",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "image": {
               "description": "Image is the container image used to launch the Ceph NFS (Ganesha) daemon(s).\nThe image must include the NFS Ganesha binaries, such as are included with the official Ceph releases. E.g.: quay.io/ceph/ceph:<tag>\nIf not specified, the Ceph image defined in the CephCluster is used.\nOverriding the CephCluster defined image is not normally necessary when using the official Ceph images.\nThe image must contain the NFS Ganesha and dbus packages.\nIf the SSSD sidecar is enabled, the image must also contain the sssd-client package.",
@@ -2106,8 +2118,10 @@
                 "type": "string"
               },
               "description": "The labels-related configuration to add/set on each Pod related object.",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "livenessProbe": {
@@ -2289,7 +2303,6 @@
               "type": "string"
             },
             "placement": {
-              "nullable": true,
               "properties": {
                 "nodeAffinity": {
                   "properties": {
@@ -3066,7 +3079,10 @@
                   "type": "array"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true,
               "additionalProperties": false
             },
@@ -3083,7 +3099,6 @@
             },
             "resources": {
               "description": "Resources set resource requests and limits",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims,\nthat are used by this container.\n\nThis field depends on the\nDynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -3144,7 +3159,10 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true,
               "additionalProperties": false
             }

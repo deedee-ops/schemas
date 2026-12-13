@@ -14,7 +14,6 @@
     },
     "spec": {
       "description": "ObjectRealmSpec represents the spec of a CephObjectRealm",
-      "nullable": true,
       "properties": {
         "defaultRealm": {
           "description": "Set this realm as the default in Ceph. Only one realm should be default.",
@@ -32,7 +31,10 @@
           "additionalProperties": false
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false
     },
     "status": {

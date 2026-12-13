@@ -27,12 +27,16 @@
             },
             "preferIngress": {
               "description": "If the operator should send it's request through the grafana instances ingress object instead of through the service.",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "timeout": {
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "tls": {
               "description": "TLS Configuration used to talk with the grafana instance.",

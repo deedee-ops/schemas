@@ -24,8 +24,10 @@
             "type": "object"
           },
           "description": "The annotations-related configuration to add/set on each Pod related object.",
-          "nullable": true,
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true
         },
         "cephConfig": {
@@ -36,8 +38,10 @@
             "type": "object"
           },
           "description": "Ceph Config options",
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "cephConfigFromSecret": {
           "additionalProperties": {
@@ -68,12 +72,13 @@
             "type": "object"
           },
           "description": "CephConfigFromSecret works exactly like CephConfig but takes config value from Secret Key reference.",
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "cephVersion": {
           "description": "The version information that instructs Rook to orchestrate a particular version of Ceph.",
-          "nullable": true,
           "properties": {
             "allowUnsupported": {
               "description": "Whether to allow unsupported versions (do not set to true in production)",
@@ -94,12 +99,14 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "cleanupPolicy": {
           "description": "Indicates user intent when deleting a cluster; blocks orchestration and should not be set if cluster\ndeletion is not imminent.",
-          "nullable": true,
           "properties": {
             "allowUninstallWithVolumes": {
               "description": "AllowUninstallWithVolumes defines whether we can proceed with the uninstall if they are RBD images still present",
@@ -107,13 +114,14 @@
             },
             "confirmation": {
               "description": "Confirmation represents the cleanup confirmation",
-              "nullable": true,
               "pattern": "^$|^yes-really-destroy-data$",
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "sanitizeDisks": {
               "description": "SanitizeDisks represents way we sanitize disks",
-              "nullable": true,
               "properties": {
                 "dataSource": {
                   "description": "DataSource is the data source to use to sanitize the disk with",
@@ -137,7 +145,10 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "wipeDevicesFromOtherClusters": {
@@ -145,7 +156,10 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "continueUpgradeAfterChecksEvenIfNotHealthy": {
@@ -154,7 +168,6 @@
         },
         "crashCollector": {
           "description": "A spec for the crash controller",
-          "nullable": true,
           "properties": {
             "daysToRetain": {
               "description": "DaysToRetain represents the number of days to retain crash until they get pruned",
@@ -165,7 +178,10 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "csi": {
@@ -214,7 +230,6 @@
         },
         "dashboard": {
           "description": "Dashboard settings",
-          "nullable": true,
           "properties": {
             "enabled": {
               "description": "Enabled determines whether to enable the dashboard",
@@ -250,7 +265,10 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "dataDirHostPath": {
@@ -266,7 +284,6 @@
         },
         "disruptionManagement": {
           "description": "A spec for configuring disruption management.",
-          "nullable": true,
           "properties": {
             "machineDisruptionBudgetNamespace": {
               "description": "NOT IMPLEMENTED: This setting has no effect.",
@@ -295,33 +312,35 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "external": {
           "description": "Whether the Ceph Cluster is running external to this Kubernetes cluster\nmon, mgr, osd, mds, and discover daemons will not be created for external clusters.",
-          "nullable": true,
           "properties": {
             "enable": {
               "description": "Enable determines whether external mode is enabled or not",
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true,
           "additionalProperties": false
         },
         "healthCheck": {
           "description": "Internal daemon healthchecks and liveness probe",
-          "nullable": true,
           "properties": {
             "daemonHealth": {
               "description": "DaemonHealth is the health check for a given daemon",
-              "nullable": true,
               "properties": {
                 "mon": {
                   "description": "Monitor represents the health check settings for the Ceph monitor",
-                  "nullable": true,
                   "properties": {
                     "disabled": {
                       "type": "boolean"
@@ -334,12 +353,14 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "osd": {
                   "description": "ObjectStorageDaemon represents the health check settings for the Ceph OSDs",
-                  "nullable": true,
                   "properties": {
                     "disabled": {
                       "type": "boolean"
@@ -352,12 +373,14 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "status": {
                   "description": "Status represents the health check settings for the Ceph health",
-                  "nullable": true,
                   "properties": {
                     "disabled": {
                       "type": "boolean"
@@ -370,11 +393,17 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "livenessProbe": {
@@ -764,7 +793,10 @@
               "type": "object"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "labels": {
@@ -776,13 +808,14 @@
             "type": "object"
           },
           "description": "The labels-related configuration to add/set on each Pod related object.",
-          "nullable": true,
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true
         },
         "logCollector": {
           "description": "LogCollector represents logging settings",
-          "nullable": true,
           "properties": {
             "enabled": {
               "description": "Enabled represents whether the log collector is enabled",
@@ -807,12 +840,14 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "mgr": {
           "description": "A spec for mgr related options",
-          "nullable": true,
           "properties": {
             "allowMultiplePerNode": {
               "description": "AllowMultiplePerNode allows to run multiple managers on the same node (not recommended)",
@@ -863,16 +898,20 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "mon": {
           "description": "A spec for mon related options",
-          "nullable": true,
           "properties": {
             "allowMultiplePerNode": {
               "description": "AllowMultiplePerNode determines if we can run multiple monitors on the same node (not recommended)",
@@ -1154,8 +1193,10 @@
                     "type": "object",
                     "additionalProperties": false
                   },
-                  "nullable": true,
-                  "type": "array"
+                  "type": [
+                    "array",
+                    "null"
+                  ]
                 }
               },
               "type": "object",
@@ -1595,7 +1636,10 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-validations": [
             {
               "message": "zones must be less than or equal to count",
@@ -1610,7 +1654,6 @@
         },
         "monitoring": {
           "description": "Prometheus based Monitoring settings",
-          "nullable": true,
           "properties": {
             "enabled": {
               "description": "Enabled determines whether to create the prometheus rules for the ceph cluster. If true, the prometheus\ntypes must exist or the creation will fail. Default is false.",
@@ -1621,8 +1664,10 @@
               "properties": {
                 "hostNetwork": {
                   "description": "Whether host networking is enabled for CephExporter. If not set, the network settings from CephCluster.spec.networking will be applied.",
-                  "nullable": true,
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 },
                 "perfCountersPrioLimit": {
                   "default": 5,
@@ -1708,8 +1753,10 @@
                 "x-kubernetes-map-type": "atomic",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "externalMgrPrometheusPort": {
               "description": "ExternalMgrPrometheusPort Prometheus exporter port",
@@ -1963,7 +2010,10 @@
               "type": "integer"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-validations": [
             {
               "message": "scrapeTimeoutSeconds must not be greater than interval, which defaults to 10s",
@@ -1974,11 +2024,9 @@
         },
         "network": {
           "description": "Network related configuration",
-          "nullable": true,
           "properties": {
             "addressRanges": {
               "description": "AddressRanges specify a list of CIDRs that Rook will apply to Ceph's 'public_network' and/or\n'cluster_network' configurations. This config section may be used for the \"host\" or \"multus\"\nnetwork providers.",
-              "nullable": true,
               "properties": {
                 "cluster": {
                   "description": "Cluster defines a list of CIDRs to use for Ceph cluster network communication.",
@@ -1999,35 +2047,41 @@
                   "type": "array"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "connections": {
               "description": "Settings for network connections such as compression and encryption across the\nwire.",
-              "nullable": true,
               "properties": {
                 "compression": {
                   "description": "Compression settings for the network connections.",
-                  "nullable": true,
                   "properties": {
                     "enabled": {
                       "description": "Whether to compress the data in transit across the wire.\nThe default is not set.",
                       "type": "boolean"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "encryption": {
                   "description": "Encryption settings for the network connections.",
-                  "nullable": true,
                   "properties": {
                     "enabled": {
                       "description": "Whether to encrypt the data in transit across the wire to prevent eavesdropping\nthe data on the network. The default is not set. Even if encryption is not enabled,\nclients still establish a strong initial authentication for the connection\nand data integrity is still validated with a crc check. When encryption is enabled,\nall communication between clients and Ceph daemons, or between Ceph daemons will\nbe encrypted.",
                       "type": "boolean"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "requireMsgr2": {
@@ -2035,7 +2089,10 @@
                   "type": "boolean"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "dualStack": {
@@ -2050,10 +2107,13 @@
               "description": "IPFamily is the single stack IPv6 or IPv4 protocol",
               "enum": [
                 "IPv4",
-                "IPv6"
+                "IPv6",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "multiClusterService": {
               "description": "Enable multiClusterService to export the Services between peer clusters",
@@ -2075,10 +2135,13 @@
               "enum": [
                 "",
                 "host",
-                "multus"
+                "multus",
+                null
               ],
-              "nullable": true,
-              "type": "string",
+              "type": [
+                "string",
+                "null"
+              ],
               "x-kubernetes-validations": [
                 {
                   "message": "network provider must be disabled (reverted to empty string) before a new provider is enabled",
@@ -2091,11 +2154,16 @@
                 "type": "string"
               },
               "description": "Selectors define NetworkAttachmentDefinitions to be used for Ceph public and/or cluster\nnetworks when the \"multus\" network provider is used. This config section is not used for\nother network providers.\n\nValid keys are \"public\" and \"cluster\". Refer to Ceph networking documentation for more:\nhttps://docs.ceph.com/en/latest/rados/configuration/network-config-ref/\n\nRefer to Multus network annotation documentation for help selecting values:\nhttps://github.com/k8snetworkplumbingwg/multus-cni/blob/master/docs/how-to-use.md#run-pod-with-network-annotation\n\nRook will make a best-effort attempt to automatically detect CIDR address ranges for given\nnetwork attachment definitions. Rook's methods are robust but may be imprecise for\nsufficiently complicated networks. Rook's auto-detection process obtains a new IP address\nlease for each CephCluster reconcile. If Rook fails to detect, incorrectly detects, only\npartially detects, or if underlying networks do not support reusing old IP addresses, it is\nbest to use the 'addressRanges' config section to specify CIDR ranges for the Ceph cluster.\n\nAs a contrived example, one can use a theoretical Kubernetes-wide network for Ceph client\ntraffic and a theoretical Rook-only network for Ceph replication traffic as shown:\n  selectors:\n    public: \"default/cluster-fast-net\"\n    cluster: \"rook-ceph/ceph-backend-net\"",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true,
           "x-kubernetes-validations": [
             {
@@ -2890,8 +2958,10 @@
             "type": "object",
             "additionalProperties": false
           },
-          "nullable": true,
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true
         },
         "priorityClassNames": {
@@ -2899,8 +2969,10 @@
             "type": "string"
           },
           "description": "PriorityClassNames sets priority classes on components",
-          "nullable": true,
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true
         },
         "removeOSDsIfOutAndSafeToRemove": {
@@ -2974,13 +3046,14 @@
             "additionalProperties": false
           },
           "description": "Resources set resource requests and limits",
-          "nullable": true,
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true
         },
         "security": {
           "description": "Security represents security settings",
-          "nullable": true,
           "properties": {
             "cephx": {
               "description": "CephX configures CephX key settings. More: https://docs.ceph.com/en/latest/dev/cephx/",
@@ -3149,7 +3222,6 @@
             },
             "keyRotation": {
               "description": "KeyRotation defines options for rotation of OSD disk encryption keys.",
-              "nullable": true,
               "properties": {
                 "enabled": {
                   "default": false,
@@ -3161,20 +3233,24 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "kms": {
               "description": "KeyManagementService is the main Key Management option",
-              "nullable": true,
               "properties": {
                 "connectionDetails": {
                   "additionalProperties": {
                     "type": "string"
                   },
                   "description": "ConnectionDetails contains the KMS connection details (address, port etc)",
-                  "nullable": true,
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "x-kubernetes-preserve-unknown-fields": true
                 },
                 "tokenSecretName": {
@@ -3182,11 +3258,17 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "skipUpgradeChecks": {
@@ -3195,7 +3277,6 @@
         },
         "storage": {
           "description": "A spec for available storage in the cluster and how it should be used",
-          "nullable": true,
           "properties": {
             "allowDeviceClassUpdate": {
               "description": "Whether to allow updating the device class after the OSD is initially provisioned",
@@ -3209,15 +3290,19 @@
               "description": "BackfillFullRatio is the ratio at which the cluster is too full for backfill. Backfill will be disabled if above this threshold. Default is 0.90.",
               "maximum": 1,
               "minimum": 0,
-              "nullable": true,
-              "type": "number"
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "config": {
               "additionalProperties": {
                 "type": "string"
               },
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "deviceFilter": {
@@ -3237,8 +3322,10 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "nullable": true,
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true
                   },
                   "fullpath": {
@@ -3251,8 +3338,10 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array",
+              "type": [
+                "array",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "flappingRestartIntervalHours": {
@@ -3263,8 +3352,10 @@
               "description": "FullRatio is the ratio at which the cluster is considered full and ceph will stop accepting writes. Default is 0.95.",
               "maximum": 1,
               "minimum": 0,
-              "nullable": true,
-              "type": "number"
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "migration": {
               "description": "Migration handles the OSD migration",
@@ -3282,8 +3373,10 @@
               "description": "NearFullRatio is the ratio at which the cluster is considered nearly full and will raise a ceph health warning. Default is 0.85.",
               "maximum": 1,
               "minimum": 0,
-              "nullable": true,
-              "type": "number"
+              "type": [
+                "number",
+                "null"
+              ]
             },
             "nodes": {
               "items": {
@@ -3293,8 +3386,10 @@
                     "additionalProperties": {
                       "type": "string"
                     },
-                    "nullable": true,
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true
                   },
                   "deviceFilter": {
@@ -3314,8 +3409,10 @@
                           "additionalProperties": {
                             "type": "string"
                           },
-                          "nullable": true,
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "x-kubernetes-preserve-unknown-fields": true
                         },
                         "fullpath": {
@@ -3328,8 +3425,10 @@
                       "type": "object",
                       "additionalProperties": false
                     },
-                    "nullable": true,
-                    "type": "array",
+                    "type": [
+                      "array",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true
                   },
                   "name": {
@@ -3337,7 +3436,6 @@
                   },
                   "resources": {
                     "description": "ResourceRequirements describes the compute resource requirements.",
-                    "nullable": true,
                     "properties": {
                       "claims": {
                         "description": "Claims lists the names of resources, defined in spec.resourceClaims,\nthat are used by this container.\n\nThis field depends on the\nDynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -3398,7 +3496,10 @@
                         "type": "object"
                       }
                     },
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true,
                     "additionalProperties": false
                   },
@@ -3620,8 +3721,10 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "onlyApplyOSDPlacement": {
               "type": "boolean"
@@ -3651,8 +3754,10 @@
                       "type": "string"
                     },
                     "description": "NOT IMPLEMENTED: This setting has no effect.",
-                    "nullable": true,
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true
                   },
                   "count": {
@@ -3669,7 +3774,6 @@
                     "type": "string"
                   },
                   "placement": {
-                    "nullable": true,
                     "properties": {
                       "nodeAffinity": {
                         "properties": {
@@ -4446,7 +4550,10 @@
                         "type": "array"
                       }
                     },
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true,
                     "additionalProperties": false
                   },
@@ -4455,7 +4562,6 @@
                     "type": "boolean"
                   },
                   "preparePlacement": {
-                    "nullable": true,
                     "properties": {
                       "nodeAffinity": {
                         "properties": {
@@ -5232,13 +5338,15 @@
                         "type": "array"
                       }
                     },
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true,
                     "additionalProperties": false
                   },
                   "resources": {
                     "description": "ResourceRequirements describes the compute resource requirements.",
-                    "nullable": true,
                     "properties": {
                       "claims": {
                         "description": "Claims lists the names of resources, defined in spec.resourceClaims,\nthat are used by this container.\n\nThis field depends on the\nDynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -5299,7 +5407,10 @@
                         "type": "object"
                       }
                     },
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "x-kubernetes-preserve-unknown-fields": true,
                     "additionalProperties": false
                   },
@@ -5535,8 +5646,10 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "store": {
               "description": "OSDStore is the backend storage type used for creating the OSDs",
@@ -5776,7 +5889,10 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "upgradeOSDRequiresHealthyPGs": {
@@ -5794,7 +5910,6 @@
     },
     "status": {
       "description": "ClusterStatus represents the status of a Ceph cluster",
-      "nullable": true,
       "properties": {
         "ceph": {
           "description": "CephStatus is the details health of a Ceph Cluster",
@@ -6225,7 +6340,10 @@
           "additionalProperties": false
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "x-kubernetes-preserve-unknown-fields": true,
       "additionalProperties": false
     }

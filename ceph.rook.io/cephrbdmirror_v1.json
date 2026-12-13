@@ -20,8 +20,10 @@
             "type": "string"
           },
           "description": "The annotations-related configuration to add/set on each Pod related object.",
-          "nullable": true,
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true
         },
         "count": {
@@ -34,13 +36,14 @@
             "type": "string"
           },
           "description": "The labels-related configuration to add/set on each Pod related object.",
-          "nullable": true,
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true
         },
         "peers": {
           "description": "Peers represents the peers spec",
-          "nullable": true,
           "properties": {
             "secretNames": {
               "description": "SecretNames represents the Kubernetes Secret names to add rbd-mirror or cephfs-mirror peers",
@@ -50,11 +53,13 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "placement": {
-          "nullable": true,
           "properties": {
             "nodeAffinity": {
               "properties": {
@@ -831,7 +836,10 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true,
           "additionalProperties": false
         },
@@ -841,7 +849,6 @@
         },
         "resources": {
           "description": "The resource requirements for the rbd mirror pods",
-          "nullable": true,
           "properties": {
             "claims": {
               "description": "Claims lists the names of resources, defined in spec.resourceClaims,\nthat are used by this container.\n\nThis field depends on the\nDynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -902,7 +909,10 @@
               "type": "object"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "x-kubernetes-preserve-unknown-fields": true,
           "additionalProperties": false
         }

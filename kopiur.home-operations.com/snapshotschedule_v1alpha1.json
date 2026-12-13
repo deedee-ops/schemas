@@ -6,7 +6,6 @@
       "properties": {
         "deletion": {
           "description": "Deletion semantics for the Snapshots this schedule produced.",
-          "nullable": true,
           "properties": {
             "onScheduleDelete": {
               "default": "Retain",
@@ -18,7 +17,10 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "failedJobsHistoryLimit": {
@@ -26,12 +28,13 @@
           "description": "Maximum number of failed `Snapshot` CRs from this schedule to retain\n(default `10`; `0` keeps none).",
           "format": "uint32",
           "minimum": 0,
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "policyRef": {
           "description": "The single `SnapshotPolicy` this schedule invokes; mutually exclusive with `policySelector`.",
-          "nullable": true,
           "properties": {
             "name": {
               "description": "Name of the referenced `SnapshotPolicy`.",
@@ -39,19 +42,23 @@
             },
             "namespace": {
               "description": "Namespace of the `SnapshotPolicy`; absent = same namespace as the referrer.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
             "name"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "policySelector": {
           "description": "Label selector fanning out over `SnapshotPolicy` objects; mutually exclusive with `policyRef`.",
-          "nullable": true,
           "properties": {
             "matchExpressions": {
               "description": "matchExpressions is a list of label selector requirements. The requirements are ANDed.",
@@ -91,7 +98,10 @@
               "type": "object"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "schedule": {
@@ -113,8 +123,10 @@
             },
             "jitter": {
               "description": "Deterministic jitter (Go-style duration), derived from `(scheduleUID, slot)`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "runOnCreate": {
               "default": false,
@@ -124,8 +136,10 @@
             "startingDeadlineSeconds": {
               "description": "If a slot is missed by more than this many seconds, skip it instead of firing late.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "suspend": {
               "description": "Skip future firings while true.",
@@ -133,8 +147,10 @@
             },
             "timezone": {
               "description": "IANA timezone the cron is evaluated in; absent uses the controller's default.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -158,7 +174,6 @@
     },
     "status": {
       "description": "Observed state of a `SnapshotSchedule`: pinned firing slots and failure run.",
-      "nullable": true,
       "properties": {
         "conditions": {
           "description": "Standard Kubernetes conditions surfacing schedule health.",
@@ -207,31 +222,37 @@
         "consecutiveFailures": {
           "description": "Count of back-to-back failed runs; resets on success.",
           "format": "int64",
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "lastSchedule": {
           "description": "Most recent firing (cron + jitter, pinned).",
-          "nullable": true,
           "properties": {
             "at": {
               "description": "The RFC3339 instant this slot fired (or is scheduled to); also accepts the `scheduledAt` alias.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "cron": {
               "description": "The `spec.schedule.cron` expression this slot was computed from, as written\nwhen it was pinned. Like `timezone` and `jitter`, only ever WRITTEN on\n`nextSchedule`. Recorded so a cron edit invalidates the pinned slot at once\ninstead of letting the OLD expression fire one more time. Compared with\nwhitespace normalized, so re-spacing the expression is not a change. Absent\non pins written before this field existed, which is treated as \"unchanged\"\n(the slot is recomputed with the new expression at its next natural re-pin).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "jitter": {
               "description": "The deterministic jitter window (Go-style duration, e.g. `10m`) the cron was\nspread by when this slot was pinned. This struct is shared by `nextSchedule`,\n`lastSchedule` and `lastSuccessfulSchedule`, so the field appears on all\nthree, but the controller only ever WRITES it on `nextSchedule` \u2014 it is a\nproperty of a pin the controller may still have to invalidate, not a record\nof a slot that already fired. Recorded for the\nsame reason as the pinned `timezone`: the window may be INHERITED from the\ntarget repository's `scheduleDefaults.jitter`, so a change to that default (or\nto `spec.schedule.jitter`) must invalidate the pinned wall-clock slot and\nrecompute it in the new window \u2014 otherwise the edit would only take effect an\narbitrary slot later. Absent both when no jitter applies and on legacy pins\nwritten before this field existed; an absent recorded window is treated as\n\"unchanged\" so an upgrade never churns an established pin.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "snapshotRef": {
               "description": "The `Snapshot` CR this slot produced, when one was created.",
-              "nullable": true,
               "properties": {
                 "name": {
                   "description": "The `Snapshot`'s `metadata.name` (same namespace as the schedule).",
@@ -241,40 +262,52 @@
               "required": [
                 "name"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "timezone": {
               "description": "The IANA timezone the cron was evaluated in when this slot was pinned. This\nstruct is shared by `nextSchedule`, `lastSchedule` and\n`lastSuccessfulSchedule`, so the field appears on all three, but the\ncontroller only ever WRITES it on `nextSchedule` \u2014 it is a property of a pin\nthe controller may still have to invalidate, not a record of a slot that\nalready fired. Recorded so the controller can detect an\neffective-timezone change \u2014 a `spec.schedule.timezone` edit or a change to\nthe target repository's `scheduleDefaults.timezone` \u2014 and invalidate the\npinned wall-clock slot, recomputing it in the new zone. Absent on legacy\npins written before this field existed (treated as \"unchanged\").",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "lastSuccessfulSchedule": {
           "description": "The most recent firing whose `Snapshot` succeeded.",
-          "nullable": true,
           "properties": {
             "at": {
               "description": "The RFC3339 instant this slot fired (or is scheduled to); also accepts the `scheduledAt` alias.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "cron": {
               "description": "The `spec.schedule.cron` expression this slot was computed from, as written\nwhen it was pinned. Like `timezone` and `jitter`, only ever WRITTEN on\n`nextSchedule`. Recorded so a cron edit invalidates the pinned slot at once\ninstead of letting the OLD expression fire one more time. Compared with\nwhitespace normalized, so re-spacing the expression is not a change. Absent\non pins written before this field existed, which is treated as \"unchanged\"\n(the slot is recomputed with the new expression at its next natural re-pin).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "jitter": {
               "description": "The deterministic jitter window (Go-style duration, e.g. `10m`) the cron was\nspread by when this slot was pinned. This struct is shared by `nextSchedule`,\n`lastSchedule` and `lastSuccessfulSchedule`, so the field appears on all\nthree, but the controller only ever WRITES it on `nextSchedule` \u2014 it is a\nproperty of a pin the controller may still have to invalidate, not a record\nof a slot that already fired. Recorded for the\nsame reason as the pinned `timezone`: the window may be INHERITED from the\ntarget repository's `scheduleDefaults.jitter`, so a change to that default (or\nto `spec.schedule.jitter`) must invalidate the pinned wall-clock slot and\nrecompute it in the new window \u2014 otherwise the edit would only take effect an\narbitrary slot later. Absent both when no jitter applies and on legacy pins\nwritten before this field existed; an absent recorded window is treated as\n\"unchanged\" so an upgrade never churns an established pin.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "snapshotRef": {
               "description": "The `Snapshot` CR this slot produced, when one was created.",
-              "nullable": true,
               "properties": {
                 "name": {
                   "description": "The `Snapshot`'s `metadata.name` (same namespace as the schedule).",
@@ -284,40 +317,52 @@
               "required": [
                 "name"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "timezone": {
               "description": "The IANA timezone the cron was evaluated in when this slot was pinned. This\nstruct is shared by `nextSchedule`, `lastSchedule` and\n`lastSuccessfulSchedule`, so the field appears on all three, but the\ncontroller only ever WRITES it on `nextSchedule` \u2014 it is a property of a pin\nthe controller may still have to invalidate, not a record of a slot that\nalready fired. Recorded so the controller can detect an\neffective-timezone change \u2014 a `spec.schedule.timezone` edit or a change to\nthe target repository's `scheduleDefaults.timezone` \u2014 and invalidate the\npinned wall-clock slot, recomputing it in the new zone. Absent on legacy\npins written before this field existed (treated as \"unchanged\").",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "nextSchedule": {
           "description": "The next firing slot the controller has computed (cron + jitter, pinned).",
-          "nullable": true,
           "properties": {
             "at": {
               "description": "The RFC3339 instant this slot fired (or is scheduled to); also accepts the `scheduledAt` alias.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "cron": {
               "description": "The `spec.schedule.cron` expression this slot was computed from, as written\nwhen it was pinned. Like `timezone` and `jitter`, only ever WRITTEN on\n`nextSchedule`. Recorded so a cron edit invalidates the pinned slot at once\ninstead of letting the OLD expression fire one more time. Compared with\nwhitespace normalized, so re-spacing the expression is not a change. Absent\non pins written before this field existed, which is treated as \"unchanged\"\n(the slot is recomputed with the new expression at its next natural re-pin).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "jitter": {
               "description": "The deterministic jitter window (Go-style duration, e.g. `10m`) the cron was\nspread by when this slot was pinned. This struct is shared by `nextSchedule`,\n`lastSchedule` and `lastSuccessfulSchedule`, so the field appears on all\nthree, but the controller only ever WRITES it on `nextSchedule` \u2014 it is a\nproperty of a pin the controller may still have to invalidate, not a record\nof a slot that already fired. Recorded for the\nsame reason as the pinned `timezone`: the window may be INHERITED from the\ntarget repository's `scheduleDefaults.jitter`, so a change to that default (or\nto `spec.schedule.jitter`) must invalidate the pinned wall-clock slot and\nrecompute it in the new window \u2014 otherwise the edit would only take effect an\narbitrary slot later. Absent both when no jitter applies and on legacy pins\nwritten before this field existed; an absent recorded window is treated as\n\"unchanged\" so an upgrade never churns an established pin.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "snapshotRef": {
               "description": "The `Snapshot` CR this slot produced, when one was created.",
-              "nullable": true,
               "properties": {
                 "name": {
                   "description": "The `Snapshot`'s `metadata.name` (same namespace as the schedule).",
@@ -327,26 +372,39 @@
               "required": [
                 "name"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "timezone": {
               "description": "The IANA timezone the cron was evaluated in when this slot was pinned. This\nstruct is shared by `nextSchedule`, `lastSchedule` and\n`lastSuccessfulSchedule`, so the field appears on all three, but the\ncontroller only ever WRITES it on `nextSchedule` \u2014 it is a property of a pin\nthe controller may still have to invalidate, not a record of a slot that\nalready fired. Recorded so the controller can detect an\neffective-timezone change \u2014 a `spec.schedule.timezone` edit or a change to\nthe target repository's `scheduleDefaults.timezone` \u2014 and invalidate the\npinned wall-clock slot, recomputing it in the new zone. Absent on legacy\npins written before this field existed (treated as \"unchanged\").",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "observedGeneration": {
           "description": "The `metadata.generation` this status reflects, for staleness detection.",
           "format": "int64",
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false
     }
   },

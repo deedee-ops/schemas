@@ -126,8 +126,10 @@
           "additionalProperties": {
             "type": "string"
           },
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "observedGeneration": {
           "description": "ObservedGeneration is the latest generation observed by the controller.",

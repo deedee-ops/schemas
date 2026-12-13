@@ -20,19 +20,22 @@
             "type": "string"
           },
           "description": "The annotations-related configuration to add/set on each Pod related object.",
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "labels": {
           "additionalProperties": {
             "type": "string"
           },
           "description": "The labels-related configuration to add/set on each Pod related object.",
-          "nullable": true,
-          "type": "object"
+          "type": [
+            "object",
+            "null"
+          ]
         },
         "placement": {
-          "nullable": true,
           "properties": {
             "nodeAffinity": {
               "properties": {
@@ -809,7 +812,10 @@
               "type": "array"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "priorityClassName": {
@@ -818,7 +824,6 @@
         },
         "resources": {
           "description": "The resource requirements for the cephfs-mirror pods",
-          "nullable": true,
           "properties": {
             "claims": {
               "description": "Claims lists the names of resources, defined in spec.resourceClaims,\nthat are used by this container.\n\nThis field depends on the\nDynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -879,7 +884,10 @@
               "type": "object"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         }
       },

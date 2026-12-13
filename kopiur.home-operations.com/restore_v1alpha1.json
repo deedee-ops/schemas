@@ -6,7 +6,6 @@
       "properties": {
         "credentialProjection": {
           "description": "Opt-in copying of the repository's credential Secret(s) into the mover's namespace (default off).",
-          "nullable": true,
           "properties": {
             "enabled": {
               "default": false,
@@ -14,42 +13,51 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "failurePolicy": {
           "description": "Mover `Job` retry/deadline limits (`backoffLimit`, `activeDeadlineSeconds`).",
-          "nullable": true,
           "properties": {
             "activeDeadlineSeconds": {
               "description": "Mover `Job.spec.activeDeadlineSeconds` \u2014 wall-clock cap after which a running run is killed.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "backoffLimit": {
               "description": "Mover `Job.spec.backoffLimit` \u2014 retries before a failed run is marked failed.",
               "format": "int32",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "podStartupDeadlineSeconds": {
               "description": "Seconds a non-starting (wedged) mover pod may sit before the run is failed; default 300s.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "mover": {
           "description": "Per-run mover overrides for this restore's Job (resources, cache, `securityContext`).",
-          "nullable": true,
           "properties": {
             "affinity": {
               "description": "Pod affinity for this recipe's movers. Replaces `moverDefaults.affinity` as a whole\nvalue. When RWO co-location finds the node the volume is held or attached on (and\nits mode is not `Disabled`), it AND-merges that node pin into this affinity, so a\nrecipe affinity that excludes the node leaves the mover unschedulable.",
-              "nullable": true,
               "properties": {
                 "nodeAffinity": {
                   "description": "Describes node affinity scheduling rules for the pod.",
@@ -781,21 +789,24 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "cache": {
               "description": "Override the repository's [`CacheDefaults`] for this recipe's movers.",
-              "nullable": true,
               "properties": {
                 "capacity": {
                   "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "contentCacheSize": {
                   "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -820,18 +831,22 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "contentCacheSizeMb": {
                   "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "metadataCacheSize": {
                   "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -856,36 +871,48 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "metadataCacheSizeMb": {
                   "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "mode": {
                   "description": "How a mover's kopia cache volume is provisioned.",
                   "enum": [
                     "Ephemeral",
-                    "Persistent"
+                    "Persistent",
+                    null
                   ],
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "storageClassName": {
                   "description": "StorageClass for the cache PVC; absent uses the cluster default.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "inheritSecurityContextFrom": {
               "description": "Copy the UID/GID security context from a live workload rather than hard-coding it.\n\nRequires the workload to pin `runAsUser` (container or pod level): a UID that comes\nfrom the container image's `USER` line is invisible in the pod spec and cannot be\ninherited \u2014 the mover would silently run as its own image's UID instead.\n\nMay be combined with `securityContext`/`podSecurityContext`, which override it\nfield-wise and act as the fallback when no workload pod can be resolved.",
-              "nullable": true,
               "oneOf": [
                 {
                   "required": [
@@ -909,8 +936,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched consumer pod to inherit from; absent uses the first/only.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object",
@@ -925,8 +954,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched pod; absent uses the first/only container.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "podSelector": {
                       "description": "Label selector matching the workload pod(s) to read context/hooks from.",
@@ -980,7 +1011,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "nodeSelector": {
@@ -988,12 +1022,13 @@
                 "type": "string"
               },
               "description": "Pod `nodeSelector` for this recipe's movers. Replaces `moverDefaults.nodeSelector`\nas a whole value; keys are not merged.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "podSecurityContext": {
               "description": "Pod security context for the mover (notably `fsGroup` for group-writable restore\nvolumes). Same layering as `securityContext`: highest layer, merged field-wise, and\ncombinable with `inheritSecurityContextFrom`.",
-              "nullable": true,
               "properties": {
                 "appArmorProfile": {
                   "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows.",
@@ -1140,17 +1175,21 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "privilegedMode": {
               "description": "Opt-in, namespace-gated privileged mode. Never changes the UID. When the mover runs\nas root (`runAsUser: 0`), adds the capabilities the operation needs on top of\n`drop: [ALL]`: `DAC_OVERRIDE` for a backup (read files owned by any uid/gid);\n`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID` for a restore (reproduce original\nownership). Grants nothing for maintenance, or when the mover does not run as\nroot (capabilities are inert for non-root); set `runAsUser: 0` yourself.",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "resources": {
               "description": "Resource requests/limits for the mover container.",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -1191,12 +1230,14 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "securityContext": {
               "description": "Container security context for the mover; merged field-wise over the hardened base,\n`moverDefaults`, and any inherited context \u2014 this is the highest layer, so every field\nset here wins. Combines with `inheritSecurityContextFrom`: fields you set override the\nworkload's, fields you omit are inherited, and this context stands in alone when\ninheritance cannot resolve a pod.",
-              "nullable": true,
               "properties": {
                 "allowPrivilegeEscalation": {
                   "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
@@ -1332,7 +1373,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "tolerations": {
@@ -1365,22 +1409,28 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "ttlSecondsAfterFinished": {
               "description": "Per-recipe override of `Job.spec.ttlSecondsAfterFinished` so finished Jobs self-GC.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "options": {
           "description": "kopia restore behavior (file deletion, permission/atomicity handling).",
-          "nullable": true,
           "properties": {
             "enableFileDeletion": {
               "description": "Delete files in the target that are not present in the snapshot (exact mirror); off by default.\nWired to kopia's `--[no-]delete-extra` (previously a silent no-op \u2014 see issue #216 gap sweep).",
@@ -1388,142 +1438,190 @@
             },
             "ignoreErrors": {
               "description": "`--[no-]ignore-errors`: ignore all restore errors and continue (kopia default `false`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "ignorePermissionErrors": {
               "description": "Continue past permission errors during restore (default true).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "overwriteDirectories": {
               "description": "`--[no-]overwrite-directories`: overwrite existing directories in the target\n(kopia default `true`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "overwriteFiles": {
               "description": "`--[no-]overwrite-files`: overwrite existing files in the target (kopia default `true`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "overwriteSymlinks": {
               "description": "`--[no-]overwrite-symlinks`: overwrite existing symlinks in the target\n(kopia default `true`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "parallel": {
               "description": "`--parallel`: restore parallelism (kopia default `8`; `1` disables parallelism).",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "skipExisting": {
               "description": "`--[no-]skip-existing`: skip files/symlinks that already exist in the target\n(kopia default `false`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "skipOwners": {
               "description": "`--[no-]skip-owners`: skip restoring file owners (kopia default `false`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "skipPermissions": {
               "description": "`--[no-]skip-permissions`: skip restoring file permissions (kopia default `false`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "skipTimes": {
               "description": "`--[no-]skip-times`: skip restoring file modification times (kopia default `false`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "writeFilesAtomically": {
               "description": "Write files atomically via a temp file + rename (default true).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "writeSparseFiles": {
               "description": "`--[no-]write-sparse-files`: attempt to write files sparsely, allocating the\nminimum disk space needed (kopia default `false`).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "policy": {
           "description": "What to do when the referenced snapshot doesn't exist yet, and how long to wait.",
-          "nullable": true,
           "properties": {
             "onMissingSnapshot": {
               "description": "What to do when the resolved source matches no snapshot. Defaults to `Fail`\n(fail-closed) so an explicit restore can never silently no-op; choose\n`Continue` to provision an empty volume instead (deploy-or-restore).",
               "enum": [
                 "Fail",
-                "Continue"
+                "Continue",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "onRepositoryUnavailable": {
               "description": "What to do when a restore's mover cannot reach the repository. Defaults to\n`Retry`, so an outage never leaves a restore-on-create PVC stuck `Pending`.",
               "enum": [
                 "Retry",
-                "Fail"
+                "Fail",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "repositoryRetry": {
               "description": "Limits and pacing for `onRepositoryUnavailable: Retry`. Absent means\nno attempt cap, no time limit, and a 30s backoff doubling to 10m.",
-              "nullable": true,
               "properties": {
                 "backoff": {
                   "description": "Delay between attempts. Absent means `30s` doubling up to `10m`.",
-                  "nullable": true,
                   "properties": {
                     "initial": {
                       "description": "Delay before the first retry (e.g. `30s`, the default).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "max": {
                       "description": "Longest delay between retries (e.g. `10m`, the default).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "maxAttempts": {
                   "description": "Give up after this many failed attempts. Absent means no cap.",
                   "format": "uint32",
                   "minimum": 1,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "within": {
                   "description": "Give up once this long has passed since the first failure (e.g. `6h`).\nAbsent means no time limit.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "waitTimeout": {
               "description": "How long to wait for the source snapshot to appear before giving up (e.g. `5m`).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "repository": {
           "description": "The repository to read from; derived from `source` when omitted, required only with `source.identity`.",
-          "nullable": true,
           "properties": {
             "kind": {
               "default": "Repository",
@@ -1540,19 +1638,23 @@
             },
             "namespace": {
               "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
             "name"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "selection": {
           "description": "Restore only some paths out of the snapshot instead of its whole root \u2014\na partial restore (e.g. bring back one deleted file into a live, shared\nPVC). Absent restores everything. Not allowed with `target.streamExec`,\nwhich already selects exactly one file.",
-          "nullable": true,
           "properties": {
             "paths": {
               "description": "Snapshot-root-relative paths to restore (files or directories), e.g.\n`docs/report.odt` or `music/album`. Relative, `/`-separated, normalized:\nno leading `/`, no `.` or `..` segments, no empty segments (`a//b`), no\ntrailing `/`. At most 64 paths and 16 KiB in total, no duplicates, and no\npath inside another selected path (selecting `docs` already restores\n`docs/report.odt`).",
@@ -1569,7 +1671,10 @@
           "required": [
             "paths"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "source": {
@@ -1597,8 +1702,10 @@
               "properties": {
                 "asOf": {
                   "description": "Restore the newest snapshot at or before this RFC3339 timestamp (point-in-time).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "name": {
                   "description": "Name of the `SnapshotPolicy` whose identity selects the snapshot.",
@@ -1606,8 +1713,10 @@
                 },
                 "namespace": {
                   "description": "Namespace of the `SnapshotPolicy`; absent = the `Restore`'s own namespace.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "offset": {
                   "default": 0,
@@ -1618,8 +1727,10 @@
                 "sourcePath": {
                   "description": "The kopia source path to restore FROM, overriding the path kopiur derives\nfrom the policy.\n\nNormally the path is derived: a policy with one plain `pvc:`/`nfs` source\ncontributes its own path, and a `pvcSelector` policy contributes the path\nits `sourcePathStrategy` would have produced for the PVC being restored\n(`/pvc/<name>` or `/pvc/<namespace>/<name>`) \u2014 the same rule the backup\nside used when it wrote the snapshot, so a fan-out restore fills each PVC\nfrom ITS OWN snapshot instead of the newest snapshot of any member.\n\nSet this when the derivation is ambiguous or wrong: selector sources that\ndisagree on `sourcePathStrategy`/`sourcePathOverride` (kopiur fails closed\nrather than guess), a policy whose selector sources share one\n`sourcePathOverride`, or a cross-namespace `target.pvcRef` whose derived\n`/pvc/<namespace>/<name>` names a namespace the repository never saw.\n\nMirrors `IdentitySource::source_path`: it selects which kopia source to\nREAD, it does not change where the data is written.",
                   "maxLength": 4096,
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1633,8 +1744,10 @@
               "properties": {
                 "asOf": {
                   "description": "Restore the newest snapshot at or before this RFC3339 timestamp (point-in-time).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "hostname": {
                   "description": "The kopia `hostname` to match.",
@@ -1643,18 +1756,24 @@
                 "offset": {
                   "description": "Which snapshot to pick: 0 = latest, 1 = previous, and so on.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "snapshotID": {
                   "description": "Pin an exact kopia snapshot by ID.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "sourcePath": {
                   "description": "The kopia source path to match; absent matches any path for the identity.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "username": {
                   "description": "The kopia `username` to match.",
@@ -1677,8 +1796,10 @@
                 },
                 "namespace": {
                   "description": "Namespace of the referenced object; absent = same namespace as the referrer.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1739,8 +1860,10 @@
                 },
                 "capacity": {
                   "description": "Requested size of the new PVC (e.g. `100Gi`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "name": {
                   "description": "Name of the PVC to create.",
@@ -1748,8 +1871,10 @@
                 },
                 "storageClassName": {
                   "description": "StorageClass for the new PVC; absent uses the cluster default.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1767,8 +1892,10 @@
                 },
                 "namespace": {
                   "description": "Namespace of the referenced object; absent = same namespace as the referrer.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1799,8 +1926,10 @@
                     },
                     "container": {
                       "description": "Container to exec in; absent uses the Pod's default container.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "podSelector": {
                       "description": "Standard label selector identifying the workload Pod, resolved in the\n`SnapshotPolicy`'s (or `Restore`'s) own namespace. Must not be empty \u2014 an\nempty selector matches every Pod in the namespace.",
@@ -1849,8 +1978,10 @@
                     "timeout": {
                       "default": "1h",
                       "description": "Go duration bounding the command (e.g. `2h`; default `1h`). On expiry the\ncommand is abandoned and the run fails, leaving no snapshot behind.\n\nThe same bound applies whether this exec is a backup's producer or a\n`streamExec` restore's consumer.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -1888,7 +2019,6 @@
     },
     "status": {
       "description": "Observed state of a Restore, written by the controller/mover.",
-      "nullable": true,
       "properties": {
         "claims": {
           "additionalProperties": {
@@ -1896,13 +2026,14 @@
             "properties": {
               "failure": {
                 "description": "Structured terminal-failure detail for this claim. Mover-owned.",
-                "nullable": true,
                 "properties": {
                   "exitCode": {
                     "description": "The process exit code, if one was reported.",
                     "format": "int32",
-                    "nullable": true,
-                    "type": "integer"
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   },
                   "kopiaErrorClass": {
                     "description": "kopia error class (e.g. `RepositoryUnavailable`, `AuthFailure`).",
@@ -1914,8 +2045,10 @@
                   },
                   "op": {
                     "description": "The mover operation that failed, as a stable label (e.g.\n`repository connect`, `snapshot create`) \u2014 the values of the mover's\n`KopiaOp::as_str()`. Distinguishes a repository-level connect failure\nfrom a source-level failure (a broken PVC), which share\n`kopiaErrorClass` values (e.g. `NotFound`). Absent on failures that\noccurred outside a kopia invocation.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "retryRecommended": {
                     "description": "Whether retrying the same operation unchanged could succeed.",
@@ -1923,8 +2056,10 @@
                   },
                   "stderrTail": {
                     "description": "The last lines of kopia's stderr, if any were captured (bounded by\n[`MAX_LOG_TAIL_BYTES`]).",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -1932,28 +2067,39 @@
                   "message",
                   "retryRecommended"
                 ],
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false
               },
               "job": {
                 "description": "The mover `Job` populating this claim's prime PVC.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "logTail": {
                 "description": "The last lines of this claim's mover output, written once at its terminal\ntransition. Mover-owned.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "message": {
                 "description": "Human-readable what / why / fix for the current phase.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "observedAt": {
                 "description": "When this claim's mover last patched (RFC3339). Mover-owned: every\n`StatusUpdate` carries it, and the field must exist here or the schema's\n`additionalProperties` pruning would silently drop the mover's whole patch.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "phase": {
                 "description": "Lifecycle phase of one claiming PVC of a populator restore.",
@@ -1963,28 +2109,33 @@
                   "Rebinding",
                   "Populated",
                   "AlreadyBound",
-                  "Failed"
+                  "Failed",
+                  null
                 ],
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "pvcPrime": {
                 "description": "The prime PVC provisioned for this claim's populate handshake.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "reason": {
                 "description": "Machine-readable reason for the current phase (`PopulatingPrimePvc`,\n`MoverJobFailed`, `SourcePathAmbiguous`, \u2026).",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "resolved": {
                 "description": "The source this claim resolved and pinned; never re-resolved.",
-                "nullable": true,
                 "properties": {
                   "identity": {
                     "description": "The resolved kopia identity (`username@hostname:path`) of the snapshot.",
-                    "nullable": true,
                     "properties": {
                       "hostname": {
                         "description": "The final `hostname` kopia records, fixed at admission.",
@@ -1992,8 +2143,10 @@
                       },
                       "sourcePath": {
                         "description": "The resolved snapshot source path, when applicable (`username@hostname:path`).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "username": {
                         "description": "The final `username` kopia records, fixed at admission.",
@@ -2004,22 +2157,28 @@
                       "hostname",
                       "username"
                     ],
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "additionalProperties": false
                   },
                   "kopiaSnapshotID": {
                     "description": "The exact kopia snapshot manifest id the source resolved to; pinned once.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "pinnedAt": {
                     "description": "Timestamp at which the source was pinned (RFC3339).",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "repository": {
                     "description": "The repository the snapshot lives in, resolved from the source.",
-                    "nullable": true,
                     "properties": {
                       "kind": {
                         "default": "Repository",
@@ -2036,28 +2195,35 @@
                       },
                       "namespace": {
                         "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
                       "name"
                     ],
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "additionalProperties": false
                   },
                   "resolution": {
                     "description": "Which outcome the source resolution pinned, once and never re-resolved.",
                     "enum": [
                       "Snapshot",
-                      "NoSnapshot"
+                      "NoSnapshot",
+                      null
                     ],
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "snapshotRef": {
                     "description": "The concrete `Snapshot` CR the source resolved to, when applicable.",
-                    "nullable": true,
                     "properties": {
                       "name": {
                         "description": "Name of the referenced object.",
@@ -2065,23 +2231,30 @@
                       },
                       "namespace": {
                         "description": "Namespace of the referenced object; absent = same namespace as the referrer.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
                       "name"
                     ],
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "additionalProperties": false
                   }
                 },
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false
               },
               "retry": {
                 "description": "Retry bookkeeping for this claim after a repository outage.\nController-owned.",
-                "nullable": true,
                 "properties": {
                   "attempts": {
                     "default": 0,
@@ -2092,17 +2265,20 @@
                   },
                   "countedJobUid": {
                     "description": "`metadata.uid` of the mover Job whose failure `attempts` already\nincludes, so the same failed Job is never counted twice.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "firstFailedAt": {
                     "description": "When the first counted attempt failed (RFC3339); `repositoryRetry.within`\nis measured from here.",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "lastFailure": {
                     "description": "Why the last attempt failed. Kept here because the failed Job and the\nmover's own failure detail are removed before the next attempt.",
-                    "nullable": true,
                     "properties": {
                       "class": {
                         "description": "The kopia error class (e.g. `RepositoryUnavailable`).",
@@ -2114,36 +2290,52 @@
                       },
                       "op": {
                         "description": "The mover operation that failed (e.g. `repository connect`).",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
-                    "type": "object",
+                    "type": [
+                      "object",
+                      "null"
+                    ],
                     "additionalProperties": false
                   },
                   "nextAttemptAt": {
                     "description": "The earliest time the next attempt may start (RFC3339).",
-                    "nullable": true,
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
-                "type": "object",
+                "type": [
+                  "object",
+                  "null"
+                ],
                 "additionalProperties": false
               },
               "sourcePath": {
                 "description": "The kopia source path this claim restores FROM, derived from the policy's\n`sourcePathStrategy` (or pinned from `source.fromPolicy.sourcePath`).\nRecorded so a fan-out restore is auditable: each claim shows which member's\ndata it read.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "uid": {
                 "description": "`metadata.uid` of the claiming PVC this record describes. A record whose\nuid no longer matches the live claimant is STALE \u2014 the PVC was deleted and\nre-created \u2014 so the claim re-arms and the old claim's prime PVC / Job / PV\nare reaped under the recorded uid.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "waitStartedAt": {
                 "description": "When THIS claim's `policy.waitTimeout` window opened (RFC3339) \u2014 the first\npass on which this claim could actually proceed. Per-claim because\nclaimants appear at different times: a sibling created an hour later gets\nits own full window.",
-                "nullable": true,
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "type": "object",
@@ -2154,15 +2346,19 @@
         },
         "cleanup": {
           "description": "Cleanup bookkeeping: when the projected credential copy was last\nreclaimed. Cleared each time a new mover Job is launched.",
-          "nullable": true,
           "properties": {
             "credsReapedAt": {
               "description": "When the run's projected credential Secrets were reclaimed (RFC 3339);\nabsent until the reap has run. A projected copy is only needed while a mover\nJob can still load it via `envFrom`, but it is owner-ref'd to this CR, which\nlong outlives that Job \u2014 so without an explicit reap it would sit in the\nworkload namespace holding live repository credentials until the CR is pruned\n(#240).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "conditions": {
@@ -2211,7 +2407,6 @@
         },
         "execution": {
           "description": "Where this populator restore's prime PVCs and mover Jobs live when that\nis not the `Restore`'s own namespace: set under the repository's\n`execution.mode: Central`, absent otherwise. Pinned before anything is\ncreated there, so cleanup finds the objects even after the repository's\n`execution` is edited or the repository is deleted.",
-          "nullable": true,
           "properties": {
             "namespace": {
               "description": "The namespace holding the prime PVCs and mover Jobs (the operator\nnamespace).",
@@ -2221,18 +2416,22 @@
           "required": [
             "namespace"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "failure": {
           "description": "Structured terminal-failure detail (kopia error class, stderr tail, retry hint).",
-          "nullable": true,
           "properties": {
             "exitCode": {
               "description": "The process exit code, if one was reported.",
               "format": "int32",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "kopiaErrorClass": {
               "description": "kopia error class (e.g. `RepositoryUnavailable`, `AuthFailure`).",
@@ -2244,8 +2443,10 @@
             },
             "op": {
               "description": "The mover operation that failed, as a stable label (e.g.\n`repository connect`, `snapshot create`) \u2014 the values of the mover's\n`KopiaOp::as_str()`. Distinguishes a repository-level connect failure\nfrom a source-level failure (a broken PVC), which share\n`kopiaErrorClass` values (e.g. `NotFound`). Absent on failures that\noccurred outside a kopia invocation.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "retryRecommended": {
               "description": "Whether retrying the same operation unchanged could succeed.",
@@ -2253,8 +2454,10 @@
             },
             "stderrTail": {
               "description": "The last lines of kopia's stderr, if any were captured (bounded by\n[`MAX_LOG_TAIL_BYTES`]).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -2262,19 +2465,26 @@
             "message",
             "retryRecommended"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "logTail": {
           "description": "The last lines of the run's output, written by the mover at the terminal transition.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "observedGeneration": {
           "description": "`metadata.generation` last reconciled, so stale status is detectable.",
           "format": "int64",
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "phase": {
           "description": "Lifecycle phase of a restore.",
@@ -2283,38 +2493,45 @@
             "Resolving",
             "Restoring",
             "Completed",
-            "Failed"
+            "Failed",
+            null
           ],
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "progress": {
           "description": "Bytes/files restored so far, patched periodically by the mover.",
-          "nullable": true,
           "properties": {
             "bytesRestored": {
               "description": "Total bytes restored so far.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "filesRestored": {
               "description": "Total files restored so far.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "resolved": {
           "description": "The source resolved and pinned at admission; never re-resolved.",
-          "nullable": true,
           "properties": {
             "identity": {
               "description": "The resolved kopia identity (`username@hostname:path`) of the snapshot.",
-              "nullable": true,
               "properties": {
                 "hostname": {
                   "description": "The final `hostname` kopia records, fixed at admission.",
@@ -2322,8 +2539,10 @@
                 },
                 "sourcePath": {
                   "description": "The resolved snapshot source path, when applicable (`username@hostname:path`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "username": {
                   "description": "The final `username` kopia records, fixed at admission.",
@@ -2334,22 +2553,28 @@
                 "hostname",
                 "username"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "kopiaSnapshotID": {
               "description": "The exact kopia snapshot manifest id the source resolved to; pinned once.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "pinnedAt": {
               "description": "Timestamp at which the source was pinned (RFC3339).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "repository": {
               "description": "The repository the snapshot lives in, resolved from the source.",
-              "nullable": true,
               "properties": {
                 "kind": {
                   "default": "Repository",
@@ -2366,28 +2591,35 @@
                 },
                 "namespace": {
                   "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "name"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "resolution": {
               "description": "Which outcome the source resolution pinned, once and never re-resolved.",
               "enum": [
                 "Snapshot",
-                "NoSnapshot"
+                "NoSnapshot",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "snapshotRef": {
               "description": "The concrete `Snapshot` CR the source resolved to, when applicable.",
-              "nullable": true,
               "properties": {
                 "name": {
                   "description": "Name of the referenced object.",
@@ -2395,23 +2627,30 @@
                 },
                 "namespace": {
                   "description": "Namespace of the referenced object; absent = same namespace as the referrer.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "name"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "retry": {
           "description": "Retry bookkeeping for a direct restore whose mover could not reach the\nrepository (`policy.onRepositoryUnavailable: Retry`). Absent for a\npopulator restore, which tracks it per claim under `claims.<pvc>.retry`.",
-          "nullable": true,
           "properties": {
             "attempts": {
               "default": 0,
@@ -2422,17 +2661,20 @@
             },
             "countedJobUid": {
               "description": "`metadata.uid` of the mover Job whose failure `attempts` already\nincludes, so the same failed Job is never counted twice.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "firstFailedAt": {
               "description": "When the first counted attempt failed (RFC3339); `repositoryRetry.within`\nis measured from here.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastFailure": {
               "description": "Why the last attempt failed. Kept here because the failed Job and the\nmover's own failure detail are removed before the next attempt.",
-              "nullable": true,
               "properties": {
                 "class": {
                   "description": "The kopia error class (e.g. `RepositoryUnavailable`).",
@@ -2444,39 +2686,51 @@
                 },
                 "op": {
                   "description": "The mover operation that failed (e.g. `repository connect`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "nextAttemptAt": {
               "description": "The earliest time the next attempt may start (RFC3339).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "sourceKind": {
           "description": "The pinned source kind (`SnapshotRef`/`FromPolicy`/`Identity`); backs the `SOURCE` printer column.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "target": {
           "description": "Resolved target details (the PVC written to / populator handshake).",
-          "nullable": true,
           "properties": {
             "pvcPrime": {
               "description": "Populator handshake (passive / pvc-create modes).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "pvcRef": {
               "description": "The PVC actually written to (created or pre-existing).",
-              "nullable": true,
               "properties": {
                 "name": {
                   "description": "Name of the referenced object.",
@@ -2484,50 +2738,71 @@
                 },
                 "namespace": {
                   "description": "Namespace of the referenced object; absent = same namespace as the referrer.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "name"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "timing": {
           "description": "Start/end timestamps for the restore run.",
-          "nullable": true,
           "properties": {
             "endTime": {
               "description": "When the restore reached a terminal phase (RFC3339).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "startTime": {
               "description": "When the mover began restoring (RFC3339).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "waitPausedAt": {
           "description": "When the `policy.waitTimeout` window was PAUSED (RFC3339) because the\nrepository was suspended (`spec.suspend: true`) or not `Ready` (its\nbackend unreachable) while this restore \u2014 or one of its populator\nclaims \u2014 was still waiting to launch. Set on the first such pass that\nfinds an open window; on the first pass after the repository is\navailable again, every still-waiting anchor\n(`waitStartedAt`, and each unlaunched claim's `waitStartedAt`) is moved\nforward by the paused interval and this field is cleared, so time spent\nsuspended or in an outage never consumes the window. Absent when nothing\nis paused.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "waitStartedAt": {
           "description": "When the `policy.waitTimeout` window OPENED (RFC3339) \u2014 the first reconcile on which\nthe restore could actually proceed (its repository reached `Ready`, and for a\n`target.populator` a PVC already claims it), NOT when the Restore was created. The\nwindow does NOT open while the referenced `Repository` object or `fromPolicy`\n`SnapshotPolicy` doesn't exist: the restore parks in `Pending`\n(`ReferentAvailable=False`, reason `RestoreReferentMissing`) and stays unstamped. It\nDOES still open for a `snapshotRef` whose `Snapshot` row doesn't exist yet (so\n`onMissingSnapshot` can fire for a ref that never appears) and for a restore whose\nmover Job already launched. Stamped once and then honored verbatim, so the window\nsurvives controller restarts and Job pod retries; cleared when a populator re-opens\nresolution for a re-created claim, so that claim gets the full window again. Absent\nmeans the window has not opened yet (or no `policy.waitTimeout` is configured, in\nwhich case there is no window to anchor).",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false
     }
   },

@@ -6,7 +6,6 @@
       "properties": {
         "credentialProjection": {
           "description": "Opt-in projection of the repository's credential Secret(s) into this run's namespace (default off).",
-          "nullable": true,
           "properties": {
             "enabled": {
               "default": false,
@@ -14,42 +13,51 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "failurePolicy": {
           "description": "How a failed maintenance run is retried and bounded (backoff, deadline).",
-          "nullable": true,
           "properties": {
             "activeDeadlineSeconds": {
               "description": "Mover `Job.spec.activeDeadlineSeconds` \u2014 wall-clock cap after which a running run is killed.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "backoffLimit": {
               "description": "Mover `Job.spec.backoffLimit` \u2014 retries before a failed run is marked failed.",
               "format": "int32",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "podStartupDeadlineSeconds": {
               "description": "Seconds a non-starting (wedged) mover pod may sit before the run is failed; default 300s.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "mover": {
           "description": "Mover (Job pod) overrides for the maintenance run.",
-          "nullable": true,
           "properties": {
             "affinity": {
               "description": "Pod affinity for this recipe's movers. Replaces `moverDefaults.affinity` as a whole\nvalue. When RWO co-location finds the node the volume is held or attached on (and\nits mode is not `Disabled`), it AND-merges that node pin into this affinity, so a\nrecipe affinity that excludes the node leaves the mover unschedulable.",
-              "nullable": true,
               "properties": {
                 "nodeAffinity": {
                   "description": "Describes node affinity scheduling rules for the pod.",
@@ -781,21 +789,24 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "cache": {
               "description": "Override the repository's [`CacheDefaults`] for this recipe's movers.",
-              "nullable": true,
               "properties": {
                 "capacity": {
                   "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "contentCacheSize": {
                   "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -820,18 +831,22 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "contentCacheSizeMb": {
                   "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "metadataCacheSize": {
                   "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -856,36 +871,48 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "metadataCacheSizeMb": {
                   "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "mode": {
                   "description": "How a mover's kopia cache volume is provisioned.",
                   "enum": [
                     "Ephemeral",
-                    "Persistent"
+                    "Persistent",
+                    null
                   ],
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "storageClassName": {
                   "description": "StorageClass for the cache PVC; absent uses the cluster default.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "inheritSecurityContextFrom": {
               "description": "Copy the UID/GID security context from a live workload rather than hard-coding it.\n\nRequires the workload to pin `runAsUser` (container or pod level): a UID that comes\nfrom the container image's `USER` line is invisible in the pod spec and cannot be\ninherited \u2014 the mover would silently run as its own image's UID instead.\n\nMay be combined with `securityContext`/`podSecurityContext`, which override it\nfield-wise and act as the fallback when no workload pod can be resolved.",
-              "nullable": true,
               "oneOf": [
                 {
                   "required": [
@@ -909,8 +936,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched consumer pod to inherit from; absent uses the first/only.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object",
@@ -925,8 +954,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched pod; absent uses the first/only container.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "podSelector": {
                       "description": "Label selector matching the workload pod(s) to read context/hooks from.",
@@ -980,7 +1011,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "nodeSelector": {
@@ -988,12 +1022,13 @@
                 "type": "string"
               },
               "description": "Pod `nodeSelector` for this recipe's movers. Replaces `moverDefaults.nodeSelector`\nas a whole value; keys are not merged.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "podSecurityContext": {
               "description": "Pod security context for the mover (notably `fsGroup` for group-writable restore\nvolumes). Same layering as `securityContext`: highest layer, merged field-wise, and\ncombinable with `inheritSecurityContextFrom`.",
-              "nullable": true,
               "properties": {
                 "appArmorProfile": {
                   "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows.",
@@ -1140,17 +1175,21 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "privilegedMode": {
               "description": "Opt-in, namespace-gated privileged mode. Never changes the UID. When the mover runs\nas root (`runAsUser: 0`), adds the capabilities the operation needs on top of\n`drop: [ALL]`: `DAC_OVERRIDE` for a backup (read files owned by any uid/gid);\n`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID` for a restore (reproduce original\nownership). Grants nothing for maintenance, or when the mover does not run as\nroot (capabilities are inert for non-root); set `runAsUser: 0` yourself.",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "resources": {
               "description": "Resource requests/limits for the mover container.",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -1191,12 +1230,14 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "securityContext": {
               "description": "Container security context for the mover; merged field-wise over the hardened base,\n`moverDefaults`, and any inherited context \u2014 this is the highest layer, so every field\nset here wins. Combines with `inheritSecurityContextFrom`: fields you set override the\nworkload's, fields you omit are inherited, and this context stands in alone when\ninheritance cannot resolve a pod.",
-              "nullable": true,
               "properties": {
                 "allowPrivilegeEscalation": {
                   "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
@@ -1332,7 +1373,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "tolerations": {
@@ -1365,17 +1409,24 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "ttlSecondsAfterFinished": {
               "description": "Per-recipe override of `Job.spec.ttlSecondsAfterFinished` so finished Jobs self-GC.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "ownership": {
@@ -1427,8 +1478,10 @@
             },
             "namespace": {
               "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -1449,13 +1502,17 @@
                 },
                 "jitter": {
                   "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "timezone": {
                   "description": "IANA timezone the cron is evaluated in (e.g. `America/Chicago`); absent uses\nthe enclosing schedule's timezone, else the controller default (UTC).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1473,13 +1530,17 @@
                 },
                 "jitter": {
                   "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "timezone": {
                   "description": "IANA timezone the cron is evaluated in (e.g. `America/Chicago`); absent uses\nthe enclosing schedule's timezone, else the controller default (UTC).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -1490,8 +1551,10 @@
             },
             "timezone": {
               "description": "IANA timezone both crons are evaluated in; absent means the controller default.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -1512,7 +1575,6 @@
     },
     "status": {
       "description": "Observed maintenance state: lease holder and per-kind run results.",
-      "nullable": true,
       "properties": {
         "conditions": {
           "description": "Standard Kubernetes conditions surfacing maintenance health.",
@@ -1560,85 +1622,110 @@
         },
         "full": {
           "description": "Last/next-run state for the full maintenance schedule.",
-          "nullable": true,
           "properties": {
             "consecutiveFailures": {
               "description": "Count of back-to-back failed runs of this kind; resets on success.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastContentReclaimedBytes": {
               "description": "Bytes of backend storage the most recent run of this kind actually freed:\nthe blobs kopia deleted (unreferenced packs, superseded epoch indexes and\nexpired logs), summed from the run history `kopia maintenance info`\nreports. It deliberately EXCLUDES kopia's snapshot-GC figure, which only\nmarks contents deleted in the index and frees no storage until a later run\nremoves the blobs. Absent when the run reclaimed nothing measurable \u2014 a\nquick run on an epoch-enabled repository only advances and compacts\nepochs, so there is no figure to report; `0` always means a measured zero,\nnever \"unknown\".",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastHandledAt": {
               "description": "RFC3339 instant the controller last observed this kind's per-slot Job reach terminal success.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastRunAt": {
               "description": "RFC3339 instant of the most recent run of this kind.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "nextScheduledAt": {
               "description": "RFC3339 instant of the next scheduled run of this kind (cron + jitter, pinned).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "manualRun": {
           "description": "State of the most recent annotation-requested out-of-band run; absent until one is requested.",
-          "nullable": true,
           "properties": {
             "completedAt": {
               "description": "RFC3339 instant the run reached a terminal phase.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "mode": {
               "description": "Which maintenance kind a manual (annotation-requested) run performs; the wire\nvalues are the `run-mode` annotation values. Defaults to `quick`.",
               "enum": [
                 "quick",
-                "full"
+                "full",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "phase": {
               "description": "Lifecycle of a manual run. Closed enum.",
               "enum": [
                 "Running",
                 "Succeeded",
-                "Failed"
+                "Failed",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "requestedAt": {
               "description": "The `run-requested` annotation value this status reflects (RFC3339).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "observedGeneration": {
           "description": "The `metadata.generation` this status reflects, for staleness detection.",
           "format": "int64",
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "observedIndexBlobs": {
           "description": "Content-index blob count re-counted right after the most recent successful run.",
-          "nullable": true,
           "properties": {
             "count": {
               "default": 0,
@@ -1652,64 +1739,88 @@
               "type": "string"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "ownership": {
           "description": "Current lease holder, if the lease has been claimed.",
-          "nullable": true,
           "properties": {
             "claimedAt": {
               "description": "RFC3339 instant the lease was claimed.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "owner": {
               "description": "The current lease holder's identity (matches `Ownership.owner`).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "quick": {
           "description": "Last/next-run state for the quick maintenance schedule.",
-          "nullable": true,
           "properties": {
             "consecutiveFailures": {
               "description": "Count of back-to-back failed runs of this kind; resets on success.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastContentReclaimedBytes": {
               "description": "Bytes of backend storage the most recent run of this kind actually freed:\nthe blobs kopia deleted (unreferenced packs, superseded epoch indexes and\nexpired logs), summed from the run history `kopia maintenance info`\nreports. It deliberately EXCLUDES kopia's snapshot-GC figure, which only\nmarks contents deleted in the index and frees no storage until a later run\nremoves the blobs. Absent when the run reclaimed nothing measurable \u2014 a\nquick run on an epoch-enabled repository only advances and compacts\nepochs, so there is no figure to report; `0` always means a measured zero,\nnever \"unknown\".",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastHandledAt": {
               "description": "RFC3339 instant the controller last observed this kind's per-slot Job reach terminal success.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastRunAt": {
               "description": "RFC3339 instant of the most recent run of this kind.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "nextScheduledAt": {
               "description": "RFC3339 instant of the next scheduled run of this kind (cron + jitter, pinned).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false
     }
   },

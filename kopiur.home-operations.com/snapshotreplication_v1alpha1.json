@@ -6,7 +6,6 @@
       "properties": {
         "credentialProjection": {
           "description": "Opt-in projection of BOTH repositories' credential Secrets into the mover\nJob's namespace (required when the destination is a `ClusterRepository`\nwhose Secrets live elsewhere).",
-          "nullable": true,
           "properties": {
             "enabled": {
               "default": false,
@@ -14,7 +13,10 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "destinationRef": {
@@ -35,8 +37,10 @@
             },
             "namespace": {
               "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -47,14 +51,15 @@
         },
         "migrate": {
           "description": "Tuning for the underlying `kopia snapshot migrate` invocation. Absent:\nsequential copy, and NO policy copying (see [`PolicyCopyMode`]).",
-          "nullable": true,
           "properties": {
             "parallel": {
               "description": "`--parallel`: number of snapshots migrated concurrently (kopia default\n`1` \u2014 sequential). Must be >= 1 when set.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "policies": {
               "default": "none",
@@ -68,87 +73,110 @@
             },
             "throttle": {
               "description": "Bandwidth/ops caps for THIS replication's runs, per side. `snapshot\nmigrate` has no speed flags, so each side is applied as `kopia repository\nthrottle set` on that side's connection; `source` overrides the source\nrepository's `moverDefaults.throttle` and `destination` the destination\nrepository's, field by field (a field left unset keeps that repository's\ndefault). Absent: both sides use their repository's defaults.",
-              "nullable": true,
               "properties": {
                 "destination": {
                   "description": "Caps for the DESTINATION (write) side, overriding the destination\nrepository's `moverDefaults.throttle` field by field. Applied with\n`repository throttle set` on the destination connection the migrate\nwrites through.",
-                  "nullable": true,
                   "properties": {
                     "downloadBytesPerSecond": {
                       "description": "Cap download throughput in bytes/sec (`--download-bytes-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "readOpsPerSecond": {
                       "description": "Cap read/list ops/sec (`--read-requests-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "uploadBytesPerSecond": {
                       "description": "Cap upload throughput in bytes/sec (`--upload-bytes-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "writeOpsPerSecond": {
                       "description": "Cap write ops/sec (`--write-requests-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "source": {
                   "description": "Caps for the SOURCE (read) side, overriding the source repository's\n`moverDefaults.throttle` field by field. Applied with `repository\nthrottle set` on the migrate's read-only source connection \u2014 accepted\nthere, so a read-only source is throttled like any other.",
-                  "nullable": true,
                   "properties": {
                     "downloadBytesPerSecond": {
                       "description": "Cap download throughput in bytes/sec (`--download-bytes-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "readOpsPerSecond": {
                       "description": "Cap read/list ops/sec (`--read-requests-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "uploadBytesPerSecond": {
                       "description": "Cap upload throughput in bytes/sec (`--upload-bytes-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "writeOpsPerSecond": {
                       "description": "Cap write ops/sec (`--write-requests-per-second`).",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "mover": {
           "description": "Mover (Job pod) overrides for the replication run.",
-          "nullable": true,
           "properties": {
             "affinity": {
               "description": "Pod affinity for this recipe's movers. Replaces `moverDefaults.affinity` as a whole\nvalue. When RWO co-location finds the node the volume is held or attached on (and\nits mode is not `Disabled`), it AND-merges that node pin into this affinity, so a\nrecipe affinity that excludes the node leaves the mover unschedulable.",
-              "nullable": true,
               "properties": {
                 "nodeAffinity": {
                   "description": "Describes node affinity scheduling rules for the pod.",
@@ -880,21 +908,24 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "cache": {
               "description": "Override the repository's [`CacheDefaults`] for this recipe's movers.",
-              "nullable": true,
               "properties": {
                 "capacity": {
                   "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "contentCacheSize": {
                   "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -919,18 +950,22 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "contentCacheSizeMb": {
                   "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "metadataCacheSize": {
                   "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -955,36 +990,48 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "metadataCacheSizeMb": {
                   "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "mode": {
                   "description": "How a mover's kopia cache volume is provisioned.",
                   "enum": [
                     "Ephemeral",
-                    "Persistent"
+                    "Persistent",
+                    null
                   ],
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "storageClassName": {
                   "description": "StorageClass for the cache PVC; absent uses the cluster default.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "inheritSecurityContextFrom": {
               "description": "Copy the UID/GID security context from a live workload rather than hard-coding it.\n\nRequires the workload to pin `runAsUser` (container or pod level): a UID that comes\nfrom the container image's `USER` line is invisible in the pod spec and cannot be\ninherited \u2014 the mover would silently run as its own image's UID instead.\n\nMay be combined with `securityContext`/`podSecurityContext`, which override it\nfield-wise and act as the fallback when no workload pod can be resolved.",
-              "nullable": true,
               "oneOf": [
                 {
                   "required": [
@@ -1008,8 +1055,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched consumer pod to inherit from; absent uses the first/only.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object",
@@ -1024,8 +1073,10 @@
                   "properties": {
                     "container": {
                       "description": "Which container within the matched pod; absent uses the first/only container.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "podSelector": {
                       "description": "Label selector matching the workload pod(s) to read context/hooks from.",
@@ -1079,7 +1130,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "nodeSelector": {
@@ -1087,12 +1141,13 @@
                 "type": "string"
               },
               "description": "Pod `nodeSelector` for this recipe's movers. Replaces `moverDefaults.nodeSelector`\nas a whole value; keys are not merged.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "podSecurityContext": {
               "description": "Pod security context for the mover (notably `fsGroup` for group-writable restore\nvolumes). Same layering as `securityContext`: highest layer, merged field-wise, and\ncombinable with `inheritSecurityContextFrom`.",
-              "nullable": true,
               "properties": {
                 "appArmorProfile": {
                   "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows.",
@@ -1239,17 +1294,21 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "privilegedMode": {
               "description": "Opt-in, namespace-gated privileged mode. Never changes the UID. When the mover runs\nas root (`runAsUser: 0`), adds the capabilities the operation needs on top of\n`drop: [ALL]`: `DAC_OVERRIDE` for a backup (read files owned by any uid/gid);\n`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID` for a restore (reproduce original\nownership). Grants nothing for maintenance, or when the mover does not run as\nroot (capabilities are inert for non-root); set `runAsUser: 0` yourself.",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "resources": {
               "description": "Resource requests/limits for the mover container.",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -1290,12 +1349,14 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "securityContext": {
               "description": "Container security context for the mover; merged field-wise over the hardened base,\n`moverDefaults`, and any inherited context \u2014 this is the highest layer, so every field\nset here wins. Combines with `inheritSecurityContextFrom`: fields you set override the\nworkload's, fields you omit are inherited, and this context stands in alone when\ninheritance cannot resolve a pod.",
-              "nullable": true,
               "properties": {
                 "allowPrivilegeEscalation": {
                   "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
@@ -1431,7 +1492,10 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "tolerations": {
@@ -1464,22 +1528,28 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "ttlSecondsAfterFinished": {
               "description": "Per-recipe override of `Job.spec.ttlSecondsAfterFinished` so finished Jobs self-GC.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "pruning": {
           "description": "What happens to already-replicated copies at the destination on later runs.\nAbsent = `none`: copies accumulate forever and \u2014 like every mode here \u2014\n**survive deletion of this CR** (copy `Snapshot` CRs carry no\nownerReference to it). Pruning only ever considers snapshots this CR\nreplicated (labeled at birth); it never touches the destination's own\ndirectly-written snapshots.",
-          "nullable": true,
           "oneOf": [
             {
               "required": [
@@ -1513,50 +1583,65 @@
                   "description": "Keep one snapshot per year for the most-recent N years.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "keepDaily": {
                   "description": "Keep one snapshot per day for the most-recent N days.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "keepHourly": {
                   "description": "Keep one snapshot per hour for the most-recent N hours.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "keepLatest": {
                   "description": "Keep the N most-recent snapshots regardless of age.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "keepMonthly": {
                   "description": "Keep one snapshot per month for the most-recent N months.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "keepWeekly": {
                   "description": "Keep one snapshot per week for the most-recent N weeks.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
               "type": "object",
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "schedule": {
@@ -1568,13 +1653,17 @@
             },
             "jitter": {
               "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "timezone": {
               "description": "IANA timezone the cron is evaluated in (e.g. `America/Chicago`); absent uses\nthe enclosing schedule's timezone, else the controller default (UTC).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -1585,11 +1674,9 @@
         },
         "selection": {
           "description": "Which snapshots to copy. Absent: every identity in the source repository,\nfull history (`kopia snapshot migrate --all`).",
-          "nullable": true,
           "properties": {
             "identities": {
               "description": "Select source identities (`username@hostname:path`) to copy. Absent: all\nidentities in the source repository.",
-              "nullable": true,
               "properties": {
                 "exclude": {
                   "description": "Identities to skip, applied after `include`. Exclude wins on overlap.",
@@ -1598,18 +1685,24 @@
                     "properties": {
                       "hostname": {
                         "description": "Glob for the `hostname` component; absent matches any hostname.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "sourcePath": {
                         "description": "Glob for the `sourcePath` component; absent matches any path.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "username": {
                         "description": "Glob for the `username` component; absent matches any username.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "type": "object",
@@ -1624,18 +1717,24 @@
                     "properties": {
                       "hostname": {
                         "description": "Glob for the `hostname` component; absent matches any hostname.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "sourcePath": {
                         "description": "Glob for the `sourcePath` component; absent matches any path.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       },
                       "username": {
                         "description": "Glob for the `username` component; absent matches any username.",
-                        "nullable": true,
-                        "type": "string"
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "type": "object",
@@ -1644,7 +1743,10 @@
                   "type": "array"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "latestOnly": {
@@ -1652,7 +1754,10 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "sourceRef": {
@@ -1673,8 +1778,10 @@
             },
             "namespace": {
               "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -1698,7 +1805,6 @@
     },
     "status": {
       "description": "Observed state of a `SnapshotReplication`.",
-      "nullable": true,
       "properties": {
         "conditions": {
           "description": "Standard Kubernetes conditions (`Ready`, `Reconciling`, `Stalled`).",
@@ -1746,67 +1852,84 @@
         },
         "lastReplicated": {
           "description": "RFC3339 timestamp of the most recent successful replication run (also the\nscheduling anchor for the next slot).",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "lastRun": {
           "description": "Counters from the most recent run.",
-          "nullable": true,
           "properties": {
             "alreadyPresent": {
               "description": "Selected snapshots that were already present at the destination (skipped).",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "failed": {
               "description": "Selected snapshots that failed to copy (kopia migrate exits 0 on\nper-source failures; the mover's post-verify counts them here).",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "identitiesSelected": {
               "description": "Source identities the selector matched this run.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "incompleteSkipped": {
               "description": "Incomplete source manifests of selected identities \u2014 checkpoints an\ninterrupted `kopia snapshot create` left behind \u2014 that this run did not\nreplicate. kopia can never migrate a checkpoint as a complete snapshot,\nso they are skipped rather than failing the post-verify. Non-zero\nusually means an abandoned manual backup worth cleaning up with\n`kopia snapshot delete <id> --delete` (the mover log names the ids).",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "pruned": {
               "description": "Copies pruned this run per `spec.pruning`.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "snapshotsCopied": {
               "description": "Snapshots newly copied to the destination this run.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "manualRun": {
           "description": "State of the most recent annotation-requested out-of-band run\n(`kopiur.home-operations.com/run-requested`); absent until one is\nrequested.",
-          "nullable": true,
           "properties": {
             "completedAt": {
               "description": "RFC3339 instant the run reached a terminal phase.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "phase": {
               "description": "Lifecycle of a manual replication run. Closed enum.",
@@ -1814,25 +1937,35 @@
                 "Pending",
                 "Running",
                 "Succeeded",
-                "Failed"
+                "Failed",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "requestedAt": {
               "description": "The `run-requested` annotation value this status reflects (RFC3339),\nverbatim as the user wrote it \u2014 it pins WHICH request is answered.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "observedGeneration": {
           "description": "`metadata.generation` last reconciled, for staleness detection / kstatus.",
           "format": "int64",
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "phase": {
           "description": "Lifecycle phase of a snapshot replication.",
@@ -1841,13 +1974,19 @@
             "Replicating",
             "Succeeded",
             "Failed",
-            "Suspended"
+            "Suspended",
+            null
           ],
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false
     }
   },

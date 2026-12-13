@@ -20,12 +20,13 @@
           "items": {
             "type": "string"
           },
-          "nullable": true,
-          "type": "array"
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "dataPool": {
           "description": "The data pool settings",
-          "nullable": true,
           "properties": {
             "application": {
               "description": "The application name to set on the pool. Only expected to be set for rgw pools.",
@@ -38,25 +39,34 @@
                 "passive",
                 "aggressive",
                 "force",
-                ""
+                "",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "crushRoot": {
               "description": "The root of the crush hierarchy utilized by the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "deviceClass": {
               "description": "The device class the OSD should set to for use in the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "enableCrushUpdates": {
               "description": "Allow rook operator to change the pool CRUSH tunables once the pool is created",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "enableRBDStats": {
               "description": "EnableRBDStats is used to enable gathering of statistics for all RBD images in the pool",
@@ -165,7 +175,6 @@
                 },
                 "peers": {
                   "description": "Peers represents the peers spec",
-                  "nullable": true,
                   "properties": {
                     "secretNames": {
                       "description": "SecretNames represents the Kubernetes Secret names to add rbd-mirror or cephfs-mirror peers",
@@ -175,7 +184,10 @@
                       "type": "array"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "snapshotSchedules": {
@@ -210,13 +222,14 @@
                 "type": "string"
               },
               "description": "Parameters is a list of properties to enable on a given pool",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "quotas": {
               "description": "The quota settings",
-              "nullable": true,
               "properties": {
                 "maxBytes": {
                   "description": "MaxBytes represents the quota in bytes\nDeprecated in favor of MaxSize",
@@ -234,7 +247,10 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "replicated": {
@@ -242,7 +258,6 @@
               "properties": {
                 "hybridStorage": {
                   "description": "HybridStorage represents hybrid storage tier settings",
-                  "nullable": true,
                   "properties": {
                     "primaryDeviceClass": {
                       "description": "PrimaryDeviceClass represents high performance tier (for example SSD or NVME) for Primary OSD",
@@ -259,7 +274,10 @@
                     "primaryDeviceClass",
                     "secondaryDeviceClass"
                   ],
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "replicasPerFailureDomain": {
@@ -297,7 +315,6 @@
               "properties": {
                 "mirror": {
                   "description": "HealthCheckSpec represents the health check of an object store bucket",
-                  "nullable": true,
                   "properties": {
                     "disabled": {
                       "type": "boolean"
@@ -310,7 +327,10 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
@@ -319,12 +339,14 @@
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "metadataPool": {
           "description": "The metadata pool settings",
-          "nullable": true,
           "properties": {
             "application": {
               "description": "The application name to set on the pool. Only expected to be set for rgw pools.",
@@ -337,25 +359,34 @@
                 "passive",
                 "aggressive",
                 "force",
-                ""
+                "",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "crushRoot": {
               "description": "The root of the crush hierarchy utilized by the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "deviceClass": {
               "description": "The device class the OSD should set to for use in the pool",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "enableCrushUpdates": {
               "description": "Allow rook operator to change the pool CRUSH tunables once the pool is created",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "enableRBDStats": {
               "description": "EnableRBDStats is used to enable gathering of statistics for all RBD images in the pool",
@@ -464,7 +495,6 @@
                 },
                 "peers": {
                   "description": "Peers represents the peers spec",
-                  "nullable": true,
                   "properties": {
                     "secretNames": {
                       "description": "SecretNames represents the Kubernetes Secret names to add rbd-mirror or cephfs-mirror peers",
@@ -474,7 +504,10 @@
                       "type": "array"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "snapshotSchedules": {
@@ -509,13 +542,14 @@
                 "type": "string"
               },
               "description": "Parameters is a list of properties to enable on a given pool",
-              "nullable": true,
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "x-kubernetes-preserve-unknown-fields": true
             },
             "quotas": {
               "description": "The quota settings",
-              "nullable": true,
               "properties": {
                 "maxBytes": {
                   "description": "MaxBytes represents the quota in bytes\nDeprecated in favor of MaxSize",
@@ -533,7 +567,10 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "replicated": {
@@ -541,7 +578,6 @@
               "properties": {
                 "hybridStorage": {
                   "description": "HybridStorage represents hybrid storage tier settings",
-                  "nullable": true,
                   "properties": {
                     "primaryDeviceClass": {
                       "description": "PrimaryDeviceClass represents high performance tier (for example SSD or NVME) for Primary OSD",
@@ -558,7 +594,10 @@
                     "primaryDeviceClass",
                     "secondaryDeviceClass"
                   ],
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "replicasPerFailureDomain": {
@@ -596,7 +635,6 @@
               "properties": {
                 "mirror": {
                   "description": "HealthCheckSpec represents the health check of an object store bucket",
-                  "nullable": true,
                   "properties": {
                     "disabled": {
                       "type": "boolean"
@@ -609,7 +647,10 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
@@ -618,7 +659,10 @@
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "preservePoolsOnDelete": {
@@ -628,7 +672,6 @@
         },
         "sharedPools": {
           "description": "The pool information when configuring RADOS namespaces in existing pools.",
-          "nullable": true,
           "properties": {
             "dataPoolName": {
               "description": "The data pool used for creating RADOS namespaces in the object store",
@@ -720,7 +763,10 @@
               "type": "boolean"
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "zoneGroup": {

@@ -59,11 +59,9 @@
               "properties": {
                 "auth": {
                   "description": "Access credentials (Secret ref / workload identity).",
-                  "nullable": true,
                   "properties": {
                     "secretRef": {
                       "description": "Secret holding the backend's static access credentials (mutually exclusive with `workloadIdentity`).",
-                      "nullable": true,
                       "properties": {
                         "name": {
                           "description": "Name of the `Secret`.",
@@ -71,19 +69,23 @@
                         },
                         "namespace": {
                           "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "name"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     },
                     "workloadIdentity": {
                       "description": "Use a cloud-federated ServiceAccount instead of static keys (mutually exclusive with `secretRef`).",
-                      "nullable": true,
                       "properties": {
                         "serviceAccountName": {
                           "description": "Name of the `ServiceAccount` the mover pod runs as, resolved in the Job's own namespace.",
@@ -93,11 +95,17 @@
                       "required": [
                         "serviceAccountName"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "container": {
@@ -106,13 +114,17 @@
                 },
                 "prefix": {
                   "description": "Blob-name prefix within the container; empty/absent means the container root.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "storageAccount": {
                   "description": "Storage-account name (when not inferred from credentials).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -126,11 +138,9 @@
               "properties": {
                 "auth": {
                   "description": "Access credentials (application key ID/key Secret); Secret-only.",
-                  "nullable": true,
                   "properties": {
                     "secretRef": {
                       "description": "Secret holding the backend's access credentials, read by well-known keys.",
-                      "nullable": true,
                       "properties": {
                         "name": {
                           "description": "Name of the `Secret`.",
@@ -138,18 +148,26 @@
                         },
                         "namespace": {
                           "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "name"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "bucket": {
@@ -158,8 +176,10 @@
                 },
                 "prefix": {
                   "description": "Object-name prefix within the bucket; empty/absent means the bucket root.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -177,7 +197,6 @@
                 },
                 "volume": {
                   "description": "What backs `path`: a PVC or an inline NFS export; absent for a path already on the node/image.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -225,7 +244,10 @@
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
@@ -240,11 +262,9 @@
               "properties": {
                 "auth": {
                   "description": "Access credentials (service-account key Secret / workload identity).",
-                  "nullable": true,
                   "properties": {
                     "secretRef": {
                       "description": "Secret holding the backend's static access credentials (mutually exclusive with `workloadIdentity`).",
-                      "nullable": true,
                       "properties": {
                         "name": {
                           "description": "Name of the `Secret`.",
@@ -252,19 +272,23 @@
                         },
                         "namespace": {
                           "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "name"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     },
                     "workloadIdentity": {
                       "description": "Use a cloud-federated ServiceAccount instead of static keys (mutually exclusive with `secretRef`).",
-                      "nullable": true,
                       "properties": {
                         "serviceAccountName": {
                           "description": "Name of the `ServiceAccount` the mover pod runs as, resolved in the Job's own namespace.",
@@ -274,11 +298,17 @@
                       "required": [
                         "serviceAccountName"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "bucket": {
@@ -287,8 +317,10 @@
                 },
                 "prefix": {
                   "description": "Object-name prefix within the bucket; empty/absent means the bucket root.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -302,7 +334,6 @@
               "properties": {
                 "credentialsSecretRef": {
                   "description": "Secret holding the Google service-account JSON used to reach the folder,\nread by the well-known key `KOPIA_GDRIVE_CREDENTIALS`. Absent means kopia\nfalls back to ambient credentials (`GOOGLE_APPLICATION_CREDENTIALS` or\ninstance metadata).",
-                  "nullable": true,
                   "properties": {
                     "name": {
                       "description": "Name of the `Secret`.",
@@ -310,14 +341,19 @@
                     },
                     "namespace": {
                       "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
                     "name"
                   ],
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "folderId": {
@@ -336,7 +372,6 @@
               "properties": {
                 "configSecretRef": {
                   "description": "Secret holding the `rclone.conf` that defines the remote referenced by\n`remote_path`.",
-                  "nullable": true,
                   "properties": {
                     "name": {
                       "description": "Name of the `Secret`.",
@@ -344,14 +379,19 @@
                     },
                     "namespace": {
                       "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
                     "name"
                   ],
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "remotePath": {
@@ -360,8 +400,10 @@
                 },
                 "startupTimeout": {
                   "description": "How long kopia waits for its embedded `rclone serve` to come up before\nfailing the connect, as a Go duration (e.g. `2m`). kopia's default is\n`15s`; raise it for slow remotes whose repository metadata/indexes load\nthrough the rclone/WebDAV bridge and take longer than the default budget.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -375,11 +417,9 @@
               "properties": {
                 "auth": {
                   "description": "Access credentials (Secret ref / workload identity).",
-                  "nullable": true,
                   "properties": {
                     "secretRef": {
                       "description": "Secret holding the backend's static access credentials (mutually exclusive with `workloadIdentity`).",
-                      "nullable": true,
                       "properties": {
                         "name": {
                           "description": "Name of the `Secret`.",
@@ -387,19 +427,23 @@
                         },
                         "namespace": {
                           "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "name"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     },
                     "workloadIdentity": {
                       "description": "Use a cloud-federated ServiceAccount instead of static keys (mutually exclusive with `secretRef`).",
-                      "nullable": true,
                       "properties": {
                         "serviceAccountName": {
                           "description": "Name of the `ServiceAccount` the mover pod runs as, resolved in the Job's own namespace.",
@@ -409,11 +453,17 @@
                       "required": [
                         "serviceAccountName"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "bucket": {
@@ -422,39 +472,50 @@
                 },
                 "endpoint": {
                   "description": "S3 endpoint host. Omit for AWS; set it for MinIO/RustFS/other\nS3-compatible stores.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "prefix": {
                   "description": "Key prefix under the bucket, letting several repositories share one bucket\n(e.g. `clusters/prod/`). Empty/absent means the bucket root.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "region": {
                   "description": "S3 region. Required by AWS and some compatible providers.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "tls": {
                   "description": "TLS overrides for self-signed CAs or HTTP-only endpoints.",
-                  "nullable": true,
                   "properties": {
                     "caBundleRef": {
                       "description": "CA bundle (PEM) used to verify the endpoint's certificate, sourced from a `ConfigMap`.",
-                      "nullable": true,
                       "properties": {
                         "configMapName": {
                           "description": "Name of the `ConfigMap` holding the value (e.g. a CA bundle). Resolved in the\nreferrer's namespace for a namespaced `Repository`, and in the operator's\nnamespace (`KOPIUR_NAMESPACE`) for a `ClusterRepository` (cluster-scoped, no\nnamespace of its own).",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "key": {
                           "description": "Which key inside the `ConfigMap` to read; defaults to `ca.crt` when unset.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     },
                     "disableTls": {
@@ -466,7 +527,10 @@
                       "type": "boolean"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
@@ -481,11 +545,9 @@
               "properties": {
                 "auth": {
                   "description": "Credentials (SSH private key / known-hosts) sourced from a Secret; Secret-only.",
-                  "nullable": true,
                   "properties": {
                     "secretRef": {
                       "description": "Secret holding the backend's access credentials, read by well-known keys.",
-                      "nullable": true,
                       "properties": {
                         "name": {
                           "description": "Name of the `Secret`.",
@@ -493,18 +555,26 @@
                         },
                         "namespace": {
                           "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "name"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "host": {
@@ -520,13 +590,17 @@
                   "format": "uint16",
                   "maximum": 65535,
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "username": {
                   "description": "SSH username to connect as.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -541,11 +615,9 @@
               "properties": {
                 "auth": {
                   "description": "HTTP basic-auth credentials sourced from a Secret; Secret-only.",
-                  "nullable": true,
                   "properties": {
                     "secretRef": {
                       "description": "Secret holding the backend's access credentials, read by well-known keys.",
-                      "nullable": true,
                       "properties": {
                         "name": {
                           "description": "Name of the `Secret`.",
@@ -553,18 +625,26 @@
                         },
                         "namespace": {
                           "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "name"
                       ],
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "url": {
@@ -584,64 +664,81 @@
         },
         "bootstrap": {
           "description": "Tuning for the bootstrap/discovery mover Job (`<name>-discovery`) that\nconnects/creates an object-store repository the operator cannot reach\nin-process (and re-runs for catalog re-scans).",
-          "nullable": true,
           "properties": {
             "failurePolicy": {
               "description": "Failure policy for the bootstrap Job. `activeDeadlineSeconds` caps how long\na connect may run before the Job is marked failed (default 120s); raise it\nfor a slow backend \u2014 e.g. an rclone remote whose repository metadata and\nindexes load through kopia's embedded `rclone serve`/WebDAV bridge, or a\nlarge repository whose cold-cache connect outgrows the default. The value\nis a BASE, not a ceiling: after consecutive deadline-killed attempts the\noperator escalates the effective deadline itself (doubling per attempt, up\nto 30 minutes or the configured value, whichever is larger \u2014 never below\nit), so a slow-but-alive backend self-heals without a spec edit.\n`backoffLimit` bounds retries. `podStartupDeadlineSeconds` is accepted for\nshape parity but is not honored by the bootstrap Job.",
-              "nullable": true,
               "properties": {
                 "activeDeadlineSeconds": {
                   "description": "Mover `Job.spec.activeDeadlineSeconds` \u2014 wall-clock cap after which a running run is killed.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "backoffLimit": {
                   "description": "Mover `Job.spec.backoffLimit` \u2014 retries before a failed run is marked failed.",
                   "format": "int32",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "podStartupDeadlineSeconds": {
                   "description": "Seconds a non-starting (wedged) mover pod may sit before the run is failed; default 300s.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "catalog": {
           "description": "Bounds materialization of `origin: discovered` `Snapshot` CRs from the kopia catalog.",
-          "nullable": true,
           "properties": {
             "adoption": {
               "description": "Whether a discovered snapshot whose resolved identity matches a live\n`SnapshotPolicy` is automatically adopted \u2014 re-attached (stamped with that\npolicy's config label, `status.origin` flipped to `Adopted`) so GFS\nretention governs it and eventually prunes it, instead of it sitting in the\ncatalog forever as an immortal `discovered` row.",
               "enum": [
                 "Adopt",
-                "Ignore"
+                "Ignore",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "fallbackNamespace": {
               "description": "Where to materialize discovered `Snapshot`s with no allowed-namespace mapping (ClusterRepository only).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "foreignSnapshots": {
               "description": "How catalog discovery treats snapshots written by ANOTHER cluster.\n`status.catalog.foreignSnapshotCount` counts an identity hostname carrying\na different `.<cluster>` suffix ALWAYS, under either value below, plus \u2014\nunder `Ignore` only \u2014 a bare hostname naming no allowed namespace here.\nUnder `Fallback`, that same disallowed bare host is NOT counted foreign:\nit materializes into `catalog.fallbackNamespace` exactly like a disallowed\n`OwnCluster` host would, so it is placed rather than dropped-and-counted\n(see `classify_hostname`/`decide_cluster_placement`).\nMeaningful only when `identityDefaults.cluster` is set: without a cluster\nidentity there is no notion of \"foreign\" and the legacy\nhostname-names-a-namespace placement applies (validators enforce this).",
               "enum": [
                 "Ignore",
-                "Fallback"
+                "Fallback",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "periodicRefresh": {
               "description": "Opt-in: periodically re-scan the repository to keep discovered `Snapshot` CRs\ncurrent (re-list snapshots; for object-store / volume-backed repos this recycles\nthe `<name>-discovery` mover Job every `refreshInterval`). **Off by default** \u2014\nthe repository still bootstraps once, re-bootstraps on a spec change, and\nre-probes on a backup failure, but does not re-run on a timer. Enable it if you\nrely on discovered snapshots reflecting changes made outside this operator.",
@@ -650,76 +747,98 @@
             "refreshInterval": {
               "default": "1h",
               "description": "How often to re-scan when `periodicRefresh: true` (Go-style duration; minimum\n`30s`, default `1h`). Inert unless `periodicRefresh` is enabled.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "retain": {
               "description": "How many discovered `Snapshot` CRs to keep materialized (bounds etcd footprint).",
-              "nullable": true,
               "properties": {
                 "maxAgeDays": {
                   "description": "Expire discovered `Snapshot` CRs older than this many days (minimum 1); kopia snapshots untouched.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "perIdentity": {
                   "description": "Keep the most-recent N discovered `Snapshot` CRs per identity; `0` disables materialization.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "concurrency": {
           "description": "Concurrency limits for mover Jobs against this repository (absent = unlimited).",
-          "nullable": true,
           "properties": {
             "maxConcurrentDeleteJobs": {
               "description": "Ceiling on how many snapshot-delete batch Jobs may run against this\nrepository at once. **Absent means 1**: one batch at a time, and the next\nbatch starts when the current one finishes.\n\nA batch Job deletes hundreds of snapshots in a single kopia call. kopia\nserializes manifest deletes on the repository's index anyway, so running\nseveral batches in parallel adds no throughput. Each extra Job only loads\nthe full index again against the same backend (issue #477). Raise it only\nfor a fast local backend with a very large deletion backlog.\n\nMust be at least 1. There is no \"unlimited\" value. Omit the field for the\ndefault. The controller-wide `maxConcurrentDeleteJobs` Helm value still\ncaps delete Jobs across ALL repositories on top of this.\n\nNo schema `default:` is emitted (api-conventions \u00a74a); the controller\nresolves absent to 1, so stored repositories carry no diff noise.",
               "format": "uint32",
               "minimum": 1,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "maxConcurrentJobs": {
               "description": "Ceiling on how many of this repository's mover Jobs may be in flight at\nonce. Backup snapshots, restores, and replication runs that READ FROM this\nrepository all draw from ONE pool \u2014 a repository's backend (and the\nbandwidth to it) is the shared resource, so splitting the budget per work\nkind would let three \"safe\" limits still saturate it.\n\nRestores are **always admitted** and never parked: a restore is a recovery\nin progress, and holding one behind a queue of routine backups is exactly\nbackwards. An in-flight restore still COUNTS toward the pool, so it\ndisplaces backups rather than adding to them.\n\nExcluded from the pool entirely: maintenance (already single-flight per\nrepository), verification, pin, and snapshot-delete batch Jobs. These are\noperator-driven housekeeping that must not be starved by a saturated\nbackup pool. Delete batches have their own cap, `maxConcurrentDeleteJobs`.\n\nAbsent or `0` means unlimited \u2014 the default, and today's behavior.\n\nNo schema `default:` is emitted for this field (api-conventions \u00a74a):\nabsent and `0` are the SAME state (unlimited), so a materialized default\nwould stamp `{maxConcurrentJobs: 0}` onto every stored repository \u2014 GitOps\ndiff noise for a value that changes nothing.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "create": {
           "description": "What to do when the repository does not yet exist (absent means it must already exist).",
-          "nullable": true,
           "properties": {
             "ecc": {
               "description": "Reed-Solomon ECC parity for a freshly-created repository (creation-time only, immutable after).",
-              "nullable": true,
               "properties": {
                 "algorithm": {
                   "description": "ECC algorithm, e.g. `REED-SOLOMON-CRC32` (`--ecc`).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "overheadPercent": {
                   "description": "Parity overhead as a percentage (`--ecc-overhead-percent`).",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "enabled": {
@@ -729,37 +848,50 @@
             },
             "encryption": {
               "description": "kopia encryption algorithm for a freshly-created repository (creation-time only).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "hash": {
               "description": "kopia content hash algorithm for a freshly-created repository (creation-time only).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "splitter": {
               "description": "kopia object splitter for a freshly-created repository (creation-time only).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "deletionProtection": {
           "description": "Mass-deletion circuit breaker for this repository's Snapshots.",
-          "nullable": true,
           "properties": {
             "threshold": {
               "default": 10,
               "description": "Pending EXTERNAL destructive Snapshot deletions (deletionTimestamp set,\neffective deletionPolicy Delete, not operator-pruned) that trip the\nbreaker for this repository: at or above this, those deletions are HELD\n(finalizers wait) until acknowledged via the\n`kopiur.home-operations.com/allow-mass-deletion` annotation.\n`0` disables the breaker. Default 10.",
               "format": "uint32",
               "minimum": 0,
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "encryption": {
@@ -770,8 +902,10 @@
               "properties": {
                 "key": {
                   "description": "Which key inside the `Secret` to read.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "name": {
                   "description": "Name of the `Secret`.",
@@ -779,8 +913,10 @@
                 },
                 "namespace": {
                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -798,82 +934,104 @@
         },
         "health": {
           "description": "Repository health thresholds (tunes the index-blob-count warning).",
-          "nullable": true,
           "properties": {
             "indexBlobWarnThreshold": {
               "default": 1000,
               "description": "Index-blob count above which the reconciler raises the `IndexBlobHealth` warning (`0` disables).",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "probe": {
               "description": "Periodic backend health probe (on by default): re-connect the repository\non a timer to confirm the kopia repository still exists at the backend.\nWith the default `onFailure: Degrade` it doubles as the repository\ncircuit breaker \u2014 see `probe.onFailure`. Disable with\n`probe.enabled: false`.",
-              "nullable": true,
               "properties": {
                 "enabled": {
                   "default": true,
                   "description": "Whether the probe runs (default `true`). `false` disables probing \u2014 and\nwith it the circuit breaker, since the probe is its only sensor: a wiped\nor unreachable backend then goes unnoticed until the next backup fails.",
-                  "nullable": true,
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 },
                 "failureThreshold": {
                   "default": 3,
                   "description": "How many *consecutive* failing probes to require before the failure is\nacted on (default `3`): the loud `BackendReachable=False` condition +\nevent fire, and \u2014 under `onFailure: Degrade` \u2014 the repository moves to\n`Degraded`. Debounces a single transient blip from alarming, tripping\nthe breaker, or nudging a destructive manual recreate. Any success\nresets it.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "interval": {
                   "default": "30m",
                   "description": "How often to re-probe the backend (Go-style duration like `30m` or `1h`;\nminimum `30s`, default `30m`). Inert when `enabled: false`.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "onFailure": {
                   "default": "Degrade",
                   "description": "What sustained backend-probe failure (past `failureThreshold`) does to the\nrepository (default `Degrade`). `Degrade` moves it to `Degraded`, pausing\nbackups and replication until a re-connect succeeds \u2014 recovery is\nautomatic (maintenance also pauses for a confirmed-unreachable/vanished\nbackend, but keeps running for a probe deadline kill, where index\ncompaction is often the cure). `Alert` keeps the repository `Ready` and\nonly raises the `BackendReachable` condition + Warning event + metric;\nbackups keep running against the failing backend. Neither ever\nauto-recreates.",
                   "enum": [
                     "Degrade",
-                    "Alert"
+                    "Alert",
+                    null
                   ],
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "identityDefaults": {
           "description": "Identity defaults (CEL `*Expr`) applied when consumers don't override.\nSet `cluster` when this repository's backend is shared across clusters\n(e.g. one bucket backed up from more than one Kubernetes cluster) \u2014 the\ndefault kopia identity hostname then becomes `<namespace>.<cluster>`\ninstead of bare `<namespace>`, so same-named namespaces on different\nclusters never collide. Same semantics as `ClusterRepository`'s field of\nthe same name (ADR-0004 \u00a75); a consumer's explicit `spec.identity` still\nwins over anything here.",
-          "nullable": true,
           "properties": {
             "cluster": {
               "description": "This cluster's identity suffix for repositories shared across clusters\n(an RFC 1123 label, at most 32 characters; dots are rejected \u2014 the first\n`.` in a hostname is the namespace/cluster delimiter). When set, the\ndefault kopia identity hostname becomes `<namespace>.<cluster>` instead\nof `<namespace>`, so two clusters backing up same-named namespaces write\ndistinct identities (and one cluster's retention prune can no longer\ntouch the other's snapshots). Also exposed to `hostnameExpr`/\n`usernameExpr` as the CEL variable `cluster`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "hostnameExpr": {
               "description": "CEL expression for the kopia identity hostname (e.g. `\"namespace\"`).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "usernameExpr": {
               "description": "CEL expression for the kopia identity username (e.g. `\"namespace + '-' + policyName\"`).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "maintenance": {
           "description": "Maintenance control; when absent or enabled the reconciler creates and owns a `Maintenance` CR.",
-          "nullable": true,
           "properties": {
             "enabled": {
               "default": true,
@@ -882,37 +1040,43 @@
             },
             "failurePolicy": {
               "description": "Failure handling (backoff/deadline) for the managed `Maintenance` run.",
-              "nullable": true,
               "properties": {
                 "activeDeadlineSeconds": {
                   "description": "Mover `Job.spec.activeDeadlineSeconds` \u2014 wall-clock cap after which a running run is killed.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "backoffLimit": {
                   "description": "Mover `Job.spec.backoffLimit` \u2014 retries before a failed run is marked failed.",
                   "format": "int32",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "podStartupDeadlineSeconds": {
                   "description": "Seconds a non-starting (wedged) mover pod may sit before the run is failed; default 300s.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "mover": {
               "description": "Mover overrides for the managed `Maintenance`.",
-              "nullable": true,
               "properties": {
                 "affinity": {
                   "description": "Pod affinity for this recipe's movers. Replaces `moverDefaults.affinity` as a whole\nvalue. When RWO co-location finds the node the volume is held or attached on (and\nits mode is not `Disabled`), it AND-merges that node pin into this affinity, so a\nrecipe affinity that excludes the node leaves the mover unschedulable.",
-                  "nullable": true,
                   "properties": {
                     "nodeAffinity": {
                       "description": "Describes node affinity scheduling rules for the pod.",
@@ -1644,21 +1808,24 @@
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "cache": {
                   "description": "Override the repository's [`CacheDefaults`] for this recipe's movers.",
-                  "nullable": true,
                   "properties": {
                     "capacity": {
                       "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "contentCacheSize": {
                       "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
-                      "nullable": true,
                       "oneOf": [
                         {
                           "required": [
@@ -1683,18 +1850,22 @@
                           "type": "string"
                         }
                       },
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     },
                     "contentCacheSizeMb": {
                       "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "metadataCacheSize": {
                       "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
-                      "nullable": true,
                       "oneOf": [
                         {
                           "required": [
@@ -1719,36 +1890,48 @@
                           "type": "string"
                         }
                       },
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     },
                     "metadataCacheSizeMb": {
                       "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                       "format": "int64",
-                      "nullable": true,
-                      "type": "integer"
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
                     },
                     "mode": {
                       "description": "How a mover's kopia cache volume is provisioned.",
                       "enum": [
                         "Ephemeral",
-                        "Persistent"
+                        "Persistent",
+                        null
                       ],
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "storageClassName": {
                       "description": "StorageClass for the cache PVC; absent uses the cluster default.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "inheritSecurityContextFrom": {
                   "description": "Copy the UID/GID security context from a live workload rather than hard-coding it.\n\nRequires the workload to pin `runAsUser` (container or pod level): a UID that comes\nfrom the container image's `USER` line is invisible in the pod spec and cannot be\ninherited \u2014 the mover would silently run as its own image's UID instead.\n\nMay be combined with `securityContext`/`podSecurityContext`, which override it\nfield-wise and act as the fallback when no workload pod can be resolved.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -1772,8 +1955,10 @@
                       "properties": {
                         "container": {
                           "description": "Which container within the matched consumer pod to inherit from; absent uses the first/only.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "type": "object",
@@ -1788,8 +1973,10 @@
                       "properties": {
                         "container": {
                           "description": "Which container within the matched pod; absent uses the first/only container.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "podSelector": {
                           "description": "Label selector matching the workload pod(s) to read context/hooks from.",
@@ -1843,7 +2030,10 @@
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "nodeSelector": {
@@ -1851,12 +2041,13 @@
                     "type": "string"
                   },
                   "description": "Pod `nodeSelector` for this recipe's movers. Replaces `moverDefaults.nodeSelector`\nas a whole value; keys are not merged.",
-                  "nullable": true,
-                  "type": "object"
+                  "type": [
+                    "object",
+                    "null"
+                  ]
                 },
                 "podSecurityContext": {
                   "description": "Pod security context for the mover (notably `fsGroup` for group-writable restore\nvolumes). Same layering as `securityContext`: highest layer, merged field-wise, and\ncombinable with `inheritSecurityContextFrom`.",
-                  "nullable": true,
                   "properties": {
                     "appArmorProfile": {
                       "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows.",
@@ -2003,17 +2194,21 @@
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "privilegedMode": {
                   "description": "Opt-in, namespace-gated privileged mode. Never changes the UID. When the mover runs\nas root (`runAsUser: 0`), adds the capabilities the operation needs on top of\n`drop: [ALL]`: `DAC_OVERRIDE` for a backup (read files owned by any uid/gid);\n`CHOWN`, `DAC_OVERRIDE`, `FOWNER`, `FSETID` for a restore (reproduce original\nownership). Grants nothing for maintenance, or when the mover does not run as\nroot (capabilities are inert for non-root); set `runAsUser: 0` yourself.",
-                  "nullable": true,
-                  "type": "boolean"
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 },
                 "resources": {
                   "description": "Resource requests/limits for the mover container.",
-                  "nullable": true,
                   "properties": {
                     "claims": {
                       "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -2054,12 +2249,14 @@
                       "type": "object"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "securityContext": {
                   "description": "Container security context for the mover; merged field-wise over the hardened base,\n`moverDefaults`, and any inherited context \u2014 this is the highest layer, so every field\nset here wins. Combines with `inheritSecurityContextFrom`: fields you set override the\nworkload's, fields you omit are inherited, and this context stands in alone when\ninheritance cannot resolve a pod.",
-                  "nullable": true,
                   "properties": {
                     "allowPrivilegeEscalation": {
                       "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
@@ -2195,7 +2392,10 @@
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "tolerations": {
@@ -2228,27 +2428,35 @@
                     "type": "object",
                     "additionalProperties": false
                   },
-                  "nullable": true,
-                  "type": "array"
+                  "type": [
+                    "array",
+                    "null"
+                  ]
                 },
                 "ttlSecondsAfterFinished": {
                   "description": "Per-recipe override of `Job.spec.ttlSecondsAfterFinished` so finished Jobs self-GC.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "namespace": {
               "description": "ClusterRepository only: namespace the managed `Maintenance` CR is created in (default the operator's namespace).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "schedule": {
               "description": "Schedule override; absent uses the default quick-6h / full-daily schedule.",
-              "nullable": true,
               "properties": {
                 "full": {
                   "description": "Cron and jitter for `kopia maintenance run --full` (content reclamation).",
@@ -2259,13 +2467,17 @@
                     },
                     "jitter": {
                       "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "timezone": {
                       "description": "IANA timezone the cron is evaluated in (e.g. `America/Chicago`); absent uses\nthe enclosing schedule's timezone, else the controller default (UTC).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -2283,13 +2495,17 @@
                     },
                     "jitter": {
                       "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
                     "timezone": {
                       "description": "IANA timezone the cron is evaluated in (e.g. `America/Chicago`); absent uses\nthe enclosing schedule's timezone, else the controller default (UTC).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -2300,15 +2516,20 @@
                 },
                 "timezone": {
                   "description": "IANA timezone both crons are evaluated in; absent means the controller default.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "full",
                 "quick"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "takeoverPolicy": {
@@ -2316,13 +2537,19 @@
               "enum": [
                 "Never",
                 "PromptCondition",
-                "Force"
+                "Force",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "mode": {
@@ -2336,11 +2563,9 @@
         },
         "moverDefaults": {
           "description": "Base mover configuration inherited by every mover this repository spawns.",
-          "nullable": true,
           "properties": {
             "affinity": {
               "description": "Pod affinity for every mover.",
-              "nullable": true,
               "properties": {
                 "nodeAffinity": {
                   "description": "Describes node affinity scheduling rules for the pod.",
@@ -3072,21 +3297,24 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "cache": {
               "description": "kopia cache defaults for every mover.",
-              "nullable": true,
               "properties": {
                 "capacity": {
                   "description": "Size of the volume backing the mover's kopia cache (e.g. `10Gi`). When set,\nunset cache budgets default to a percentage of it (content 60%, metadata\n15%) and the two budgets together may claim at most 90% of it. Raising it on\na `Persistent` cache grows the existing PVC when its StorageClass allows\nvolume expansion; a smaller value is never applied to an existing PVC. Must be\nat least `3Mi` (1MiB for each cache under the 90% ceiling).",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "contentCacheSize": {
                   "description": "kopia content cache budget (`--content-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 60% of it. Mutually exclusive with `contentCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -3111,18 +3339,22 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "contentCacheSizeMb": {
                   "description": "kopia content cache budget in MiB (`--content-cache-size-mb`). The original\nspelling of `contentCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "metadataCacheSize": {
                   "description": "kopia metadata cache budget (`--metadata-cache-size-mb`): `{ percent: N }` of\n`capacity`, or `{ size: <quantity> }`. Absent with a known `capacity`, it\ndefaults to 15% of it. Mutually exclusive with `metadataCacheSizeMb`.",
-                  "nullable": true,
                   "oneOf": [
                     {
                       "required": [
@@ -3147,31 +3379,44 @@
                       "type": "string"
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 },
                 "metadataCacheSizeMb": {
                   "description": "kopia metadata cache budget in MiB (`--metadata-cache-size-mb`). The original\nspelling of `metadataCacheSize`; set one or the other, not both.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "mode": {
                   "description": "How a mover's kopia cache volume is provisioned.",
                   "enum": [
                     "Ephemeral",
-                    "Persistent"
+                    "Persistent",
+                    null
                   ],
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "storageClassName": {
                   "description": "StorageClass for the cache PVC; absent uses the cluster default.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "nodeSelector": {
@@ -3179,28 +3424,33 @@
                 "type": "string"
               },
               "description": "Pod `nodeSelector` for every mover.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "podAnnotations": {
               "additionalProperties": {
                 "type": "string"
               },
               "description": "Extra annotations for every mover pod. Unlike `podLabels`\nthese are **pod-template-only** \u2014 they are not mirrored onto the `Job`\nobject, because the common case is a sidecar-injection opt-out\n(`sidecar.istio.io/inject: \"false\"`, `linkerd.io/inject: disabled`,\n`vault.hashicorp.com/agent-inject: \"false\"`) that only means anything on\nthe pod a mesh webhook actually sees. A mover is a short-lived batch pod;\nan injected sidecar that never exits keeps its Job running forever.\n\nSame reserved keys as `podLabels`, rejected at admission.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "podLabels": {
               "additionalProperties": {
                 "type": "string"
               },
               "description": "Extra labels for every mover POD (and the `Job` that owns it), merged\nUNDER kopiur's own labels \u2014 a key kopiur sets always wins, so a\nuser-supplied value can never break the selectors the controller counts\nand reaps by.\n\nThis is the hook for cluster machinery that keys off pod labels and that\nkopiur has no field of its own for: a Kueue `kueue.x-k8s.io/queue-name` to\nput movers under a cluster queue, a monitoring/`NetworkPolicy` selector, a\nservice-mesh exclusion label.\n\nKeys under `kopiur.home-operations.com/` and the exact key\n`app.kubernetes.io/managed-by` are reserved and rejected at admission.",
-              "nullable": true,
-              "type": "object"
+              "type": [
+                "object",
+                "null"
+              ]
             },
             "podSecurityContext": {
               "description": "Pod security-context base (notably `fsGroup`) for every mover.",
-              "nullable": true,
               "properties": {
                 "appArmorProfile": {
                   "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows.",
@@ -3347,12 +3597,14 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "resources": {
               "description": "Resource requests/limits base for the mover container.",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -3393,30 +3645,38 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "scratch": {
               "description": "Defaults for the deep-verification scratch (restore-test) volume.",
-              "nullable": true,
               "properties": {
                 "capacity": {
                   "description": "Size of the ephemeral scratch PVC (e.g. `100Gi`); absent falls back to an `emptyDir`.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "storageClassName": {
                   "description": "StorageClass for the ephemeral scratch PVC; only applies when `capacity` is set.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "securityContext": {
               "description": "Container security-context base for every mover.",
-              "nullable": true,
               "properties": {
                 "allowPrivilegeEscalation": {
                   "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
@@ -3552,57 +3812,75 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "sourceColocation": {
               "description": "How a mover co-locates with its RWO PVC's node; defaults to [`SourceColocationMode::Auto`].",
-              "nullable": true,
               "properties": {
                 "mode": {
                   "description": "How the mover co-locates with the node an RWO source/destination PVC is attached to.",
                   "enum": [
                     "Auto",
                     "Required",
-                    "Disabled"
+                    "Disabled",
+                    null
                   ],
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "throttle": {
               "description": "Repository throttle limits applied by every mover after it connects.",
-              "nullable": true,
               "properties": {
                 "downloadBytesPerSecond": {
                   "description": "Cap download throughput in bytes/sec (`--download-bytes-per-second`).",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "readOpsPerSecond": {
                   "description": "Cap read/list ops/sec (`--read-requests-per-second`).",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "uploadBytesPerSecond": {
                   "description": "Cap upload throughput in bytes/sec (`--upload-bytes-per-second`).",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "writeOpsPerSecond": {
                   "description": "Cap write ops/sec (`--write-requests-per-second`).",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "tolerations": {
@@ -3635,17 +3913,24 @@
                 "type": "object",
                 "additionalProperties": false
               },
-              "nullable": true,
-              "type": "array"
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "ttlSecondsAfterFinished": {
               "description": "`Job.spec.ttlSecondsAfterFinished` for every mover Job so finished Jobs self-GC.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "onNamespaceDelete": {
@@ -3659,11 +3944,9 @@
         },
         "parameters": {
           "description": "Mutable kopia repository parameters, re-applied on bootstrap whenever they drift.",
-          "nullable": true,
           "properties": {
             "blobRetention": {
               "description": "Object-lock blob retention (S3/Azure/GCS) \u2014 ransomware protection. Absent means\n\"don't touch it\"; use `disabled: true` to actively turn it off.",
-              "nullable": true,
               "oneOf": [
                 {
                   "required": [
@@ -3715,76 +3998,101 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "epoch": {
               "description": "Epoch-manager tuning \u2014 how fast kopia closes epochs and therefore how fast index\nblobs get compacted.",
-              "nullable": true,
               "properties": {
                 "advanceOnCount": {
                   "description": "Index blobs in an epoch that trigger an advance, once older than `minDuration`\n(kopia default `20`).\n\nAt least `10` \u2014 kopia refuses anything lower with \"epoch advance on count too low\".",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "advanceOnSizeMiB": {
                   "description": "Total index size in an epoch that triggers an advance, once older than `minDuration`\n(kopia default `10` MiB).\n\nAt least `1` \u2014 kopia refuses anything lower with \"epoch advance on size too low\",\nand 1 MiB is the smallest threshold the flag can express.\n\nNamed `MiB`, not `MB`, with an explicit rename rather than the derived camelCase\n(`advanceOnSizeMb`, which reads as *megabit*). The unit is genuinely mebibytes \u2014\nkopia's `--epoch-advance-on-size-mb` multiplies by 1048576, so `10` is 10485760\nbytes \u2014 even though kopia's own log renders the result as \"MB\". That ambiguity is\nthis field's main hazard; the API surface should not reproduce it.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "checkpointFrequency": {
                   "description": "Epochs between full index checkpoints (kopia default `7`).\n\nAt least `1` \u2014 kopia refuses anything lower with \"invalid epoch range compaction\nperiod\".",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "deleteParallelism": {
                   "description": "Parallelism for epoch cleanup deletions (kopia default `4`).\n\nAt least `1`. This floor is kopiur's own: kopia does not validate the field, so a\nnon-positive value would ask it to run epoch cleanup with no workers.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "minDuration": {
                   "description": "Minimum epoch age before it may advance (kopia default `24h`). A Go-style duration\n(`6h`, `90m`). The advance **gate** \u2014 no blob count closes an epoch younger than this.\n\nMust be at least `10m` (kopia's absolute floor) AND at least 3x `refreshFrequency`.\nWhen `refreshFrequency` is not declared, that second bound is measured against\nkopia's untouched `20m` default, so `10m` on its own is rejected: use `60m`, or\ndeclare a `refreshFrequency` of a third of it or less alongside it.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "refreshFrequency": {
                   "description": "How often clients re-read epoch state (kopia default `20m`). Go-style duration.\n\nAt most `80m`: kopia requires `cleanupSafetyMargin >= 3x` this value, and\n`cleanupSafetyMargin` is observable-but-not-settable here, so it stays at kopia's\n`4h` default and `4h / 3` is a hard ceiling.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "scheduleDefaults": {
           "description": "Scheduling defaults (`timezone`, `jitter`) inherited by consumers that don't\nset their own equivalent field \u2014 backup, verification, replication, and\nmaintenance schedules; set once here instead of repeating it on every cron.",
-          "nullable": true,
           "properties": {
             "jitter": {
               "description": "Deterministic jitter window (Go-style duration, e.g. `10m`) applied to every\nconsuming cron that doesn't set its own `jitter` \u2014 `SnapshotSchedule`,\n`Maintenance` (quick and full), `SnapshotPolicy` verification (quick and\ndeep), and both replication kinds. Set once here instead of repeating it on\nevery cron, so a whole repository's schedules spread their load off the\ntop-of-the-hour thundering herd.\n\nThe spread is deterministic per `(scheduleUID, slot)`, not random: the same\nslot always lands on the same instant, so a restart never re-rolls it.\nCapped at 24h by validation \u2014 jitter is a spread WITHIN a cron period, not a\nschedule offset.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "timezone": {
               "description": "IANA timezone name applied to every consuming cron that doesn't set its own\n`timezone` (e.g. `America/New_York`). Set once here instead of repeating it\non every `SnapshotPolicy.verification`, `RepositoryReplication.schedule`, and\n`Maintenance.schedule` cron.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "seed": {
           "description": "Initialize this repository from an existing replica on its FIRST\nbootstrap (issue #380) \u2014 a disaster-recovery entry point.\n\nArmed only while the repository has never been initialized\n(`status.uniqueId` unset) **and** the mover's connect reports the backend\nuninitialized; on an already-initialized repository it is a documented\nno-op (`Seeded=True`, reason `AlreadyInitialized`), so it is safe to\nleave standing in a GitOps manifest. When armed it also replaces\n`spec.create`'s fallback: the repository is seeded or the bootstrap\nfails, never silently created empty.",
-          "nullable": true,
           "properties": {
             "allowEmptySource": {
               "description": "Accept a source that holds zero snapshots (default `false`).\n\nA mirror that answers but is empty is almost always a mis-pointed\nbucket/prefix, and silently seeding nothing would hand you a `Ready`\nrepository with no history \u2014 the failure mode #380 is about. By default\nthe bootstrap fails loudly and retries; set this when an empty source is\ngenuinely expected (e.g. re-homing a repository whose history was\ndeliberately pruned to nothing).",
@@ -3792,7 +4100,6 @@
             },
             "credentialProjection": {
               "description": "Opt-in projection of the SOURCE repository's credential Secrets into the\nseeding mover Job's namespace. **Migrate mode only in practice** \u2014 a\nblob-mode source's credentials must already be in the namespace the\nbootstrap Job runs in (this CR's own namespace for a `Repository`; for a\n`ClusterRepository` the operator's namespace, unless\n`encryption.passwordSecretRef.namespace` pins another, in which case the\nJob runs there). Requires the operator's `features.credentialProjection`\ninstall flag.",
-              "nullable": true,
               "properties": {
                 "enabled": {
                   "default": false,
@@ -3800,33 +4107,44 @@
                   "type": "boolean"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "failurePolicy": {
               "description": "Deadline/backoff for the **seeding** bootstrap Job. An absent\n`activeDeadlineSeconds` means **24h** here, rather than the 120s a\nroutine connect gets \u2014 a seed copies a whole repository, once. Only\napplied while the seed is armed; later connects to the now-initialized\nrepository use `spec.bootstrap.failurePolicy` as before.",
-              "nullable": true,
               "properties": {
                 "activeDeadlineSeconds": {
                   "description": "Mover `Job.spec.activeDeadlineSeconds` \u2014 wall-clock cap after which a running run is killed.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "backoffLimit": {
                   "description": "Mover `Job.spec.backoffLimit` \u2014 retries before a failed run is marked failed.",
                   "format": "int32",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "podStartupDeadlineSeconds": {
                   "description": "Seconds a non-starting (wedged) mover pod may sit before the run is failed; default 300s.",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "from": {
@@ -3899,11 +4217,9 @@
                       "properties": {
                         "auth": {
                           "description": "Access credentials (Secret ref / workload identity).",
-                          "nullable": true,
                           "properties": {
                             "secretRef": {
                               "description": "Secret holding the backend's static access credentials (mutually exclusive with `workloadIdentity`).",
-                              "nullable": true,
                               "properties": {
                                 "name": {
                                   "description": "Name of the `Secret`.",
@@ -3911,19 +4227,23 @@
                                 },
                                 "namespace": {
                                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "name"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             },
                             "workloadIdentity": {
                               "description": "Use a cloud-federated ServiceAccount instead of static keys (mutually exclusive with `secretRef`).",
-                              "nullable": true,
                               "properties": {
                                 "serviceAccountName": {
                                   "description": "Name of the `ServiceAccount` the mover pod runs as, resolved in the Job's own namespace.",
@@ -3933,11 +4253,17 @@
                               "required": [
                                 "serviceAccountName"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "container": {
@@ -3946,13 +4272,17 @@
                         },
                         "prefix": {
                           "description": "Blob-name prefix within the container; empty/absent means the container root.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "storageAccount": {
                           "description": "Storage-account name (when not inferred from credentials).",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -3966,11 +4296,9 @@
                       "properties": {
                         "auth": {
                           "description": "Access credentials (application key ID/key Secret); Secret-only.",
-                          "nullable": true,
                           "properties": {
                             "secretRef": {
                               "description": "Secret holding the backend's access credentials, read by well-known keys.",
-                              "nullable": true,
                               "properties": {
                                 "name": {
                                   "description": "Name of the `Secret`.",
@@ -3978,18 +4306,26 @@
                                 },
                                 "namespace": {
                                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "name"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "bucket": {
@@ -3998,8 +4334,10 @@
                         },
                         "prefix": {
                           "description": "Object-name prefix within the bucket; empty/absent means the bucket root.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -4017,7 +4355,6 @@
                         },
                         "volume": {
                           "description": "What backs `path`: a PVC or an inline NFS export; absent for a path already on the node/image.",
-                          "nullable": true,
                           "oneOf": [
                             {
                               "required": [
@@ -4065,7 +4402,10 @@
                               "additionalProperties": false
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         }
                       },
@@ -4080,11 +4420,9 @@
                       "properties": {
                         "auth": {
                           "description": "Access credentials (service-account key Secret / workload identity).",
-                          "nullable": true,
                           "properties": {
                             "secretRef": {
                               "description": "Secret holding the backend's static access credentials (mutually exclusive with `workloadIdentity`).",
-                              "nullable": true,
                               "properties": {
                                 "name": {
                                   "description": "Name of the `Secret`.",
@@ -4092,19 +4430,23 @@
                                 },
                                 "namespace": {
                                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "name"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             },
                             "workloadIdentity": {
                               "description": "Use a cloud-federated ServiceAccount instead of static keys (mutually exclusive with `secretRef`).",
-                              "nullable": true,
                               "properties": {
                                 "serviceAccountName": {
                                   "description": "Name of the `ServiceAccount` the mover pod runs as, resolved in the Job's own namespace.",
@@ -4114,11 +4456,17 @@
                               "required": [
                                 "serviceAccountName"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "bucket": {
@@ -4127,8 +4475,10 @@
                         },
                         "prefix": {
                           "description": "Object-name prefix within the bucket; empty/absent means the bucket root.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -4142,7 +4492,6 @@
                       "properties": {
                         "credentialsSecretRef": {
                           "description": "Secret holding the Google service-account JSON used to reach the folder,\nread by the well-known key `KOPIA_GDRIVE_CREDENTIALS`. Absent means kopia\nfalls back to ambient credentials (`GOOGLE_APPLICATION_CREDENTIALS` or\ninstance metadata).",
-                          "nullable": true,
                           "properties": {
                             "name": {
                               "description": "Name of the `Secret`.",
@@ -4150,14 +4499,19 @@
                             },
                             "namespace": {
                               "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                              "nullable": true,
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name"
                           ],
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "folderId": {
@@ -4176,7 +4530,6 @@
                       "properties": {
                         "configSecretRef": {
                           "description": "Secret holding the `rclone.conf` that defines the remote referenced by\n`remote_path`.",
-                          "nullable": true,
                           "properties": {
                             "name": {
                               "description": "Name of the `Secret`.",
@@ -4184,14 +4537,19 @@
                             },
                             "namespace": {
                               "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                              "nullable": true,
-                              "type": "string"
+                              "type": [
+                                "string",
+                                "null"
+                              ]
                             }
                           },
                           "required": [
                             "name"
                           ],
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "remotePath": {
@@ -4200,8 +4558,10 @@
                         },
                         "startupTimeout": {
                           "description": "How long kopia waits for its embedded `rclone serve` to come up before\nfailing the connect, as a Go duration (e.g. `2m`). kopia's default is\n`15s`; raise it for slow remotes whose repository metadata/indexes load\nthrough the rclone/WebDAV bridge and take longer than the default budget.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -4215,11 +4575,9 @@
                       "properties": {
                         "auth": {
                           "description": "Access credentials (Secret ref / workload identity).",
-                          "nullable": true,
                           "properties": {
                             "secretRef": {
                               "description": "Secret holding the backend's static access credentials (mutually exclusive with `workloadIdentity`).",
-                              "nullable": true,
                               "properties": {
                                 "name": {
                                   "description": "Name of the `Secret`.",
@@ -4227,19 +4585,23 @@
                                 },
                                 "namespace": {
                                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "name"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             },
                             "workloadIdentity": {
                               "description": "Use a cloud-federated ServiceAccount instead of static keys (mutually exclusive with `secretRef`).",
-                              "nullable": true,
                               "properties": {
                                 "serviceAccountName": {
                                   "description": "Name of the `ServiceAccount` the mover pod runs as, resolved in the Job's own namespace.",
@@ -4249,11 +4611,17 @@
                               "required": [
                                 "serviceAccountName"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "bucket": {
@@ -4262,39 +4630,50 @@
                         },
                         "endpoint": {
                           "description": "S3 endpoint host. Omit for AWS; set it for MinIO/RustFS/other\nS3-compatible stores.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "prefix": {
                           "description": "Key prefix under the bucket, letting several repositories share one bucket\n(e.g. `clusters/prod/`). Empty/absent means the bucket root.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "region": {
                           "description": "S3 region. Required by AWS and some compatible providers.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         },
                         "tls": {
                           "description": "TLS overrides for self-signed CAs or HTTP-only endpoints.",
-                          "nullable": true,
                           "properties": {
                             "caBundleRef": {
                               "description": "CA bundle (PEM) used to verify the endpoint's certificate, sourced from a `ConfigMap`.",
-                              "nullable": true,
                               "properties": {
                                 "configMapName": {
                                   "description": "Name of the `ConfigMap` holding the value (e.g. a CA bundle). Resolved in the\nreferrer's namespace for a namespaced `Repository`, and in the operator's\nnamespace (`KOPIUR_NAMESPACE`) for a `ClusterRepository` (cluster-scoped, no\nnamespace of its own).",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 },
                                 "key": {
                                   "description": "Which key inside the `ConfigMap` to read; defaults to `ca.crt` when unset.",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             },
                             "disableTls": {
@@ -4306,7 +4685,10 @@
                               "type": "boolean"
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         }
                       },
@@ -4321,11 +4703,9 @@
                       "properties": {
                         "auth": {
                           "description": "Credentials (SSH private key / known-hosts) sourced from a Secret; Secret-only.",
-                          "nullable": true,
                           "properties": {
                             "secretRef": {
                               "description": "Secret holding the backend's access credentials, read by well-known keys.",
-                              "nullable": true,
                               "properties": {
                                 "name": {
                                   "description": "Name of the `Secret`.",
@@ -4333,18 +4713,26 @@
                                 },
                                 "namespace": {
                                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "name"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "host": {
@@ -4360,13 +4748,17 @@
                           "format": "uint16",
                           "maximum": 65535,
                           "minimum": 0,
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         },
                         "username": {
                           "description": "SSH username to connect as.",
-                          "nullable": true,
-                          "type": "string"
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -4381,11 +4773,9 @@
                       "properties": {
                         "auth": {
                           "description": "HTTP basic-auth credentials sourced from a Secret; Secret-only.",
-                          "nullable": true,
                           "properties": {
                             "secretRef": {
                               "description": "Secret holding the backend's access credentials, read by well-known keys.",
-                              "nullable": true,
                               "properties": {
                                 "name": {
                                   "description": "Name of the `Secret`.",
@@ -4393,18 +4783,26 @@
                                 },
                                 "namespace": {
                                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                                  "nullable": true,
-                                  "type": "string"
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
                                 "name"
                               ],
-                              "type": "object",
+                              "type": [
+                                "object",
+                                "null"
+                              ],
                               "additionalProperties": false
                             }
                           },
-                          "type": "object",
+                          "type": [
+                            "object",
+                            "null"
+                          ],
                           "additionalProperties": false
                         },
                         "url": {
@@ -4440,8 +4838,10 @@
                     },
                     "namespace": {
                       "description": "Cross-namespace `Repository` reference; ignored/forbidden for `ClusterRepository`.",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -4456,7 +4856,6 @@
             },
             "migrate": {
               "description": "Tuning for the `kopia snapshot migrate` copy. **Migrate mode only**\n(`from.repository`); rejected at admission alongside `from.backend`.",
-              "nullable": true,
               "properties": {
                 "latestOnly": {
                   "description": "Copy only each source identity's most recent snapshot instead of its full\nhistory (`kopia snapshot migrate --latest`). Default `false` \u2014 a seed\nexists to recover history, so the full copy is the sane default; set this\nwhen you only need the latest restore point back quickly.",
@@ -4466,8 +4865,10 @@
                   "description": "`--parallel`: snapshots migrated concurrently (kopia default `1` \u2014\nsequential). Must be >= 1 when set.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "policies": {
                   "default": "none",
@@ -4481,121 +4882,155 @@
                 },
                 "throttle": {
                   "description": "Bandwidth/ops caps for THIS seed's copy, per side. A migrate seed opens\ntwo repositories under two kopia connections and `snapshot migrate` has\nno speed flags of its own, so each side is applied as `kopia repository\nthrottle set` on that side's connection:\n\n* `source` caps the REPLICA \u2014 the repository named by\n  `spec.seed.from.repository`, opened read-only \u2014 overriding **its**\n  `moverDefaults.throttle`;\n* `destination` caps THIS repository, the one being seeded, overriding\n  **its own** `moverDefaults.throttle`.\n\nEach side overrides field by field: a knob set here wins, a knob left\nunset keeps that repository's default. Absent: both sides use their\nrepository's defaults. Applies only while the seed is armed \u2014 an\nordinary connect to the now-initialized repository is capped by\n`moverDefaults.throttle` alone.",
-                  "nullable": true,
                   "properties": {
                     "destination": {
                       "description": "Caps for the DESTINATION (write) side, overriding the destination\nrepository's `moverDefaults.throttle` field by field. Applied with\n`repository throttle set` on the destination connection the migrate\nwrites through.",
-                      "nullable": true,
                       "properties": {
                         "downloadBytesPerSecond": {
                           "description": "Cap download throughput in bytes/sec (`--download-bytes-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         },
                         "readOpsPerSecond": {
                           "description": "Cap read/list ops/sec (`--read-requests-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         },
                         "uploadBytesPerSecond": {
                           "description": "Cap upload throughput in bytes/sec (`--upload-bytes-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         },
                         "writeOpsPerSecond": {
                           "description": "Cap write ops/sec (`--write-requests-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         }
                       },
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     },
                     "source": {
                       "description": "Caps for the SOURCE (read) side, overriding the source repository's\n`moverDefaults.throttle` field by field. Applied with `repository\nthrottle set` on the migrate's read-only source connection \u2014 accepted\nthere, so a read-only source is throttled like any other.",
-                      "nullable": true,
                       "properties": {
                         "downloadBytesPerSecond": {
                           "description": "Cap download throughput in bytes/sec (`--download-bytes-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         },
                         "readOpsPerSecond": {
                           "description": "Cap read/list ops/sec (`--read-requests-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         },
                         "uploadBytesPerSecond": {
                           "description": "Cap upload throughput in bytes/sec (`--upload-bytes-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         },
                         "writeOpsPerSecond": {
                           "description": "Cap write ops/sec (`--write-requests-per-second`).",
                           "format": "int64",
-                          "nullable": true,
-                          "type": "integer"
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         }
                       },
-                      "type": "object",
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "additionalProperties": false
                     }
                   },
-                  "type": "object",
+                  "type": [
+                    "object",
+                    "null"
+                  ],
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "sync": {
               "description": "Tuning for the `kopia repository sync-to` blob copy. **Blob mode only**\n(`from.backend`); rejected at admission alongside `from.repository`.",
-              "nullable": true,
               "properties": {
                 "maxDownloadSpeedBytesPerSecond": {
                   "description": "`--max-download-speed`: cap read throughput from the seed source, in\nbytes/sec (kopia default: unlimited).",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "maxUploadSpeedBytesPerSecond": {
                   "description": "`--max-upload-speed`: cap write throughput into this repository, in\nbytes/sec (kopia default: unlimited).",
                   "format": "int64",
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "parallel": {
                   "description": "`--parallel`: concurrent blob-copy workers (kopia default `1` \u2014\nsequential). Raise it: a first-time seed of a large repository over a\nWAN is exactly the workload sequential copying is worst at.",
                   "format": "uint32",
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
           "required": [
             "from"
           ],
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "server": {
           "description": "Optional kopia web-UI server, exposed via a `Service` in this namespace.",
-          "nullable": true,
           "properties": {
             "auth": {
               "description": "UI authentication mode; omitted \u21d2 [`ServerAuth::Generate`] (never no-auth).",
-              "nullable": true,
               "oneOf": [
                 {
                   "required": [
@@ -4619,8 +5054,10 @@
                   "properties": {
                     "username": {
                       "description": "UI username to provision (default `kopia`).",
-                      "nullable": true,
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "type": "object",
@@ -4663,12 +5100,14 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "podSecurityContext": {
               "description": "Pod-level security context for the server pod (notably `supplementalGroups` for NFS exports).",
-              "nullable": true,
               "properties": {
                 "appArmorProfile": {
                   "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows.",
@@ -4815,17 +5254,21 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "readOnly": {
               "description": "Connect the server's repository read-only so the UI cannot mutate backups (browse + restore only).",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             },
             "resources": {
               "description": "Resource requests/limits for the server pod.",
-              "nullable": true,
               "properties": {
                 "claims": {
                   "description": "Claims lists the names of resources, defined in spec.resourceClaims, that are used by this container.\n\nThis is an alpha field and requires enabling the DynamicResourceAllocation feature gate.\n\nThis field is immutable. It can only be set for containers.",
@@ -4866,12 +5309,14 @@
                   "type": "object"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "securityContext": {
               "description": "Override the hardened default container security context.",
-              "nullable": true,
               "properties": {
                 "allowPrivilegeEscalation": {
                   "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
@@ -5007,12 +5452,14 @@
                   "additionalProperties": false
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "service": {
               "description": "How the server is exposed as a Kubernetes `Service`.",
-              "nullable": true,
               "properties": {
                 "annotations": {
                   "additionalProperties": {
@@ -5027,8 +5474,10 @@
                   "format": "uint16",
                   "maximum": 65535,
                   "minimum": 0,
-                  "nullable": true,
-                  "type": "integer"
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
                 },
                 "type": {
                   "default": "ClusterIP",
@@ -5041,11 +5490,17 @@
                   "type": "string"
                 }
               },
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "suspend": {
@@ -5080,56 +5535,72 @@
     },
     "status": {
       "description": "Observed state of a `Repository`, carrying resolved values pinned by the reconciler.",
-      "nullable": true,
       "properties": {
         "backend": {
           "description": "Mirror of `spec.backend` discriminant for the print column.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "catalog": {
           "description": "Catalog-materialization status (how many discovered `Snapshot`s, last refresh).",
-          "nullable": true,
           "properties": {
             "coverage": {
               "description": "How much of the repository a catalog scan could see.",
               "enum": [
                 "Complete",
                 "Capped",
-                "Partial"
+                "Partial",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "discoveredBackupCount": {
               "description": "How many `Snapshot` CRs were materialized from the catalog scan.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "foreignSnapshotCount": {
               "description": "Snapshots in the last complete listing classified as another cluster's\n(see `catalog.foreignSnapshots`); never materialized under `Ignore`.\nAs of `catalog.lastRefreshAt` \u2014 enable `periodicRefresh` to keep it\ncurrent.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "lastRefreshAt": {
               "description": "RFC 3339 timestamp of the last catalog refresh.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "scanRequestAttemptAt": {
               "description": "RFC 3339 timestamp of the last bootstrap/scan attempt initiated BECAUSE OF\na pending `catalog-scan-requested-at` token (i.e. the token arm was the\nreason the attempt fired). Used only to rate-limit token-driven attempts\non a Ready-but-unreachable repository \u2014 it is never compared against the\ntoken for retirement (that's `scanRequestHonored`, by equality).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "scanRequestHonored": {
               "description": "The RFC3339 token VALUE of the `kopiur.home-operations.com/catalog-scan-requested-at`\nannotation last honored by a completed catalog scan. Compared by\n**equality** against the live annotation to decide whether a requested\non-demand scan is still pending \u2014 deliberately NOT a timestamp comparison\nagainst `lastRefreshAt` (a periodic refresh completing after the request\nwas made would otherwise look like it honored the request even though it\nstarted before the annotation was set).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "conditions": {
@@ -5178,56 +5649,70 @@
         },
         "health": {
           "description": "Backend health-probe state (`spec.health.probe`), when enabled.",
-          "nullable": true,
           "properties": {
             "consecutiveProbeFailures": {
               "description": "Consecutive failing probes accrued; reset to zero on any success. The loud\ncondition is raised only once this reaches the failure threshold.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "firstFailureAt": {
               "description": "RFC 3339 timestamp of the first failure in the current failing streak.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastHealthyAt": {
               "description": "RFC 3339 timestamp of the last *successful* probe (backend reachable, repo present).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastProbeAt": {
               "description": "RFC 3339 timestamp of the last completed probe (success or failure); drives\nthe `health_probe_due` timer so the probe re-fires on cadence.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "probeAttemptAt": {
               "description": "RFC 3339 timestamp at which the last backend health probe was *launched*\n(the bootstrap Job created for it), cleared when its result is finalized.\n\nThis is the **launch-side** rate limit, and it is what makes the probe\nterminate. `lastProbeAt` is written only at *finalize*, so gating the\nlaunch on that alone recycles the bootstrap Job forever: the gate destroys\nevery Job whose completion would have cleared it (#273). Never compared\nagainst `lastProbeAt` \u2014 see `kopiur_controller::health::probe_action`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "lastReverifyAt": {
           "description": "Last `reverify-requested-at` token honored (RFC3339): a `Snapshot`'s\nre-probe nudge on a `Ready` repository, or a user's retry of a terminally\n`Failed` one. The loop guard that keeps each request a one-shot.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "observedGeneration": {
           "description": "`metadata.generation` of the `spec` last reconciled; drives staleness detection.",
           "format": "int64",
-          "nullable": true,
-          "type": "integer"
+          "type": [
+            "integer",
+            "null"
+          ]
         },
         "parameters": {
           "description": "The kopia repository parameters actually observed at the last bootstrap. Compare\nagainst `spec.parameters` to see whether a declared value landed.",
-          "nullable": true,
           "properties": {
             "blobRetention": {
               "description": "The blob retention the repository reports.",
-              "nullable": true,
               "properties": {
                 "enabled": {
                   "description": "Whether the repository currently has blob retention in force (kopia's\n`IsRetentionEnabled()`: a non-empty mode AND a non-zero period).",
@@ -5247,12 +5732,14 @@
                 "mode",
                 "period"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "epoch": {
               "description": "The epoch parameters the repository reports.",
-              "nullable": true,
               "properties": {
                 "advanceOnCount": {
                   "description": "Observed index-blob count that triggers an epoch advance.",
@@ -5301,11 +5788,17 @@
                 "minDuration",
                 "refreshFrequency"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "phase": {
@@ -5315,77 +5808,99 @@
             "Initializing",
             "Ready",
             "Degraded",
-            "Failed"
+            "Failed",
+            null
           ],
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "resolvedCredentialVersion": {
           "description": "`resourceVersion` of the password Secret the controller last connected with.\n\nA `filesystem` backend with no `volume` connects inside the controller, which\nrecords the version it read at every attempt, failed ones included. Every\nother backend connects in a mover Job, which records the version read just\nbefore that Job was created, and only when the Job connected. A repository\nthat was already `Ready` before its mover connects recorded a version gets\nthe Secret's current version on its next reconcile.\n\nRead it together with `phase` and `observedGeneration`: it proves a connect\nonly while the repository is `Ready` for its current spec.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "seed": {
           "description": "What the last seed attempt did (`spec.seed`); absent on a repository that\nwas never seeded.",
-          "nullable": true,
           "properties": {
             "mode": {
               "description": "Which copy mechanism a seed ran. Mirrors the `SeedSource` variant, named\nafter the operation rather than the input so status, metrics\n(`kopiur_repository_seed_total{mode}`) and docs share one vocabulary.",
               "enum": [
                 "blob",
-                "migrate"
+                "migrate",
+                null
               ],
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "seededAt": {
               "description": "RFC 3339 timestamp the seed completed. Set once: a repository is seeded\nexactly once, at its first bootstrap.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "snapshotCount": {
               "description": "Snapshots observed at the SOURCE when the seed ran. Zero is only ever\nrecorded when `allowEmptySource` permitted it.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "snapshotsCopied": {
               "description": "Snapshots actually copied into this repository. Migrate mode only \u2014 a\nblob copy moves storage, not manifests, so there is no per-snapshot copy\ncount to report and it leaves this unset; its `snapshotCount` is the\nlisting taken at the SOURCE before the copy, which for a byte-for-byte\nmirror is also what this repository ends up holding.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "source": {
               "description": "The source the data came from, rendered by `SeedSource::describe` \u2014\nthe backend discriminant (`S3`, `Filesystem`, \u2026) for blob mode,\n`Kind/name` for migrate mode. Never a credential or a bucket path.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "startedAt": {
               "description": "RFC 3339 timestamp the operator LAUNCHED a seeding bootstrap Job for\nthis repository \u2014 the durable **seed-attempt marker**.\n\nStamped before the Job is created, and never cleared. Its whole job is\nto distinguish \"a seed this operator started did not finish\" from \"this\nbackend was initialized by somebody else\": the first must resume the\ncopy, the second must keep the no-clobber `AlreadyInitialized` path.\nSee `seed_resume` \u2014 the marker is the ONLY input the resume decision is\nallowed to take, because a resuming migrate writes into whatever\nrepository is at the backend and then re-stamps its maintenance owner.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "server": {
           "description": "Resolved kopia server endpoint/auth, pinned by the reconciler.",
-          "nullable": true,
           "properties": {
             "authMode": {
               "description": "Resolved auth mode discriminant (`Generate`/`SecretRef`/`Insecure`).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "endpoint": {
               "description": "In-cluster endpoint, `<service>.<namespace>.svc:<port>`.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "generatedSecretRef": {
               "description": "For `Generate` mode: the operator-owned Secret holding the UI credentials.",
-              "nullable": true,
               "properties": {
                 "name": {
                   "description": "Name of the `Secret`.",
@@ -5393,78 +5908,109 @@
                 },
                 "namespace": {
                   "description": "Namespace of the `Secret`; absent = same namespace as the referrer. A\n`ClusterRepository` is cluster-scoped and has no namespace of its own, so when IT\nreads the `Secret` (to connect, to bootstrap, or to run its repository server) an\nabsent namespace means the operator's namespace (`KOPIUR_NAMESPACE`). A workload\nmover (Snapshot/Restore/Maintenance) still needs the `Secret` in its OWN namespace \u2014\n`envFrom` is namespace-local \u2014 so put it there, or use `credentialProjection`, which\nneeds this namespace set EXPLICITLY to know what to copy. Set it whenever anything\nother than the operator itself reads the `Secret`.",
-                  "nullable": true,
-                  "type": "string"
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
                 "name"
               ],
-              "type": "object",
+              "type": [
+                "object",
+                "null"
+              ],
               "additionalProperties": false
             },
             "namespace": {
               "description": "Namespace the server objects were last applied to.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "readOnly": {
               "description": "Effective read-only state of the served connection.",
-              "nullable": true,
-              "type": "boolean"
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "storageStats": {
           "description": "Repository size and snapshot counts from the last catalog scan.",
-          "nullable": true,
           "properties": {
             "indexBlobCount": {
               "description": "Number of content-index blobs (`kopia index list`): the freshest count\navailable, from either the last bootstrap or the recount a maintenance\nrun takes right after compacting. `indexBlobCountAt` says when.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "indexBlobCountAt": {
               "description": "RFC3339 instant `indexBlobCount` was observed.\n\nDistinct from `lastObservedAt` (the catalog scan's timestamp) and from\n`status.health.lastProbeAt` (the backend probe's): the index-blob count\nhas its own writers, and this is what lets the reconciler decide whether\na post-maintenance recount is fresher than the bootstrap's own count.\nWithout it the two observations were incomparable, so the\n`IndexBlobHealth` warning could only ever quote the bootstrap figure \u2014\nwhich is pre-compaction, and stayed pre-compaction until the next\nbootstrap ran (#458).\n\nThe two writers mean subtly different things, deliberately. A bootstrap\nstamps \"when this count was FIRST seen at this value\", reusing the\nprevious stamp while the number is unchanged \u2014 that arm re-observes on\nevery reconcile, and a stamp that always moved would make the status\nalways-changed and the reconcile a hot loop. A post-maintenance recount\nalways carries its own instant, because it is a distinct observation\ntaken at a known time and its whole purpose is to be comparable.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "lastObservedAt": {
               "description": "RFC 3339 timestamp these stats were last observed.",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "snapshotCount": {
               "description": "Total COMPLETE snapshots present in the repository (across all\nidentities). Incomplete checkpoints an interrupted `kopia snapshot\ncreate` left behind are not snapshots and are not counted.",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             },
             "totalSize": {
               "description": "Human-readable total on-disk size (e.g. `412Gi`).",
-              "nullable": true,
-              "type": "string"
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "totalSizeBytes": {
               "description": "Logical bytes under management (the integer form of `total_size`): the sum,\nover each distinct snapshot source, of the most-recent snapshot's logical\nsize. Exposed to backup preflight as `repository.sizeBytes`. This is\nrepository *total size*, not backend free space (object stores don't report\nremaining capacity).",
               "format": "int64",
-              "nullable": true,
-              "type": "integer"
+              "type": [
+                "integer",
+                "null"
+              ]
             }
           },
-          "type": "object",
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false
         },
         "uniqueId": {
           "description": "Kopia repository unique ID, pinned on the first successful bootstrap.\n\nIts presence is the \"this repository has been Ready\" flag that makes\nauto-create one-way in time: `spec.create.enabled` governs the FIRST\nbootstrap only, and once this is set kopiur will never create a fresh\nempty repository over the backend, however empty the backend goes. A\nwiped backend therefore parks at `Failed` with reason\n`RepositoryReinitializeBlocked` instead of being silently re-created.\n\nTo deliberately re-initialize a wiped repository, annotate it with\n`kopiur.home-operations.com/allow-reinitialize` set to THIS value; the\nack is honored only while it matches, so the new ID minted by a\nsuccessful re-initialize makes it inert. This discards the history the\nold repository held.",
-          "nullable": true,
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false
     }
   },
