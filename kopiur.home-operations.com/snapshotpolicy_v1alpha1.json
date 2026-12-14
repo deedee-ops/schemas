@@ -2050,6 +2050,41 @@
           ],
           "additionalProperties": false
         },
+        "readiness": {
+          "description": "Whether this policy's `Ready` condition also reflects how its runs turn\nout. Absent means `mode: Reconciled` (runs are reported on the\n`LastRunSucceeded` condition but never make the policy un-Ready). Set\n`mode: RunOutcome` when a GitOps health check should gate on this\npolicy's backups actually succeeding.",
+          "properties": {
+            "countedRuns": {
+              "default": "All",
+              "description": "Which runs count toward the policy's verdict. Default `All`. Set\n`ScheduledAndTriggered` to keep ad-hoc manual runs (`kubectl kopiur\nsnapshot now`, the web console, a hand-applied `Snapshot`) from failing\nor healing the policy's health.",
+              "enum": [
+                "All",
+                "ScheduledAndTriggered"
+              ],
+              "type": "string"
+            },
+            "failureThreshold": {
+              "default": 1,
+              "description": "How many consecutive failed runs of any one (repository x source) cell\nit takes before `Ready` goes `False` under `mode: RunOutcome`. Default\n`1`: the first failure gates. Raise it to tolerate a flaky run or two\nbefore alerting. Ignored under `mode: Reconciled`; `LastRunSucceeded`\nalways reports the latest runs regardless of this value. Must be at\nleast `1`.",
+              "format": "uint32",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "mode": {
+              "default": "Reconciled",
+              "description": "Whether run outcomes are folded into `Ready`. Default `Reconciled`\n(they are not; the `LastRunSucceeded` condition still reports them).\nSet `RunOutcome` to make GitOps health checks gate on this policy's\nbackups succeeding, including runs started by `spec.trigger.manual`.",
+              "enum": [
+                "Reconciled",
+                "RunOutcome"
+              ],
+              "type": "string"
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
+        },
         "repositories": {
           "description": "Multi-repository fan-out: every listed `Repository`/`ClusterRepository`\nreceives its own independent backup of each source \u2014 one `Snapshot` CR +\none mover Job per (source, repository) pair, so the captures are separate\nkopia snapshots, not copies of one another. Identity resolves per-repo\nunder that repository's `identityDefaults`. Mutually exclusive with\n`repository` (exactly one of the two is set) AND with `hooks`: with N\nconcurrent children the first finisher would run the thaw hook while the\nother N-1 movers still read \u2014 use a single-repo policy plus a\n`SnapshotReplication` when hooks are needed for a second target.",
           "items": {
@@ -2489,6 +2524,41 @@
         "suspend": {
           "description": "Pause this recipe declaratively (schedules and reconcile skip a suspended policy).",
           "type": "boolean"
+        },
+        "trigger": {
+          "description": "GitOps manual trigger: setting `trigger.manual` to a new value runs the\npolicy once, without a `SnapshotSchedule` or a CLI call. Absent by\ndefault (no trigger). Use it to take a backup as part of a GitOps change\n(e.g. before an upgrade) and wait on the result through the policy's\nconditions.",
+          "properties": {
+            "concurrency": {
+              "default": "Wait",
+              "description": "What to do when a cell already has a run in flight. Default `Wait`\n(start the trigger run once it finishes); set `Allow` to start it\nimmediately.",
+              "enum": [
+                "Wait",
+                "Allow"
+              ],
+              "type": "string"
+            },
+            "manual": {
+              "description": "Free-form token; every NEW value runs the policy once (one `Snapshot`\nper current (repository x source) cell). Re-applying the value the\npolicy ran last is a no-op, and so is removing the field; a value\ndifferent from the last one always runs, even one used earlier. A failed\ntrigger is final for its token: change the value to retry. Any non-empty\nstring up to 253 bytes works \u2014 an image tag, a release version or a\ntimestamp are typical. Absent by default (no trigger).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "onNoSources": {
+              "default": "Defer",
+              "description": "What to do when the policy currently matches no sources. Default\n`Defer` (the token waits for a source without holding `Ready`); set\n`Hold` to also hold `Ready` under `readiness.mode: RunOutcome` until the\ntoken has run.",
+              "enum": [
+                "Defer",
+                "Hold"
+              ],
+              "type": "string"
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
         },
         "upload": {
           "description": "Upload parallelism (kopia's `--max-parallel-snapshots` / `--max-parallel-file-reads`).",
@@ -3050,6 +3120,147 @@
                 "integer",
                 "null"
               ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
+        },
+        "runOutcome": {
+          "description": "The latest completed run of every current (repository x source) cell,\nwhich `LastRunSucceeded` (and, under `readiness.mode: RunOutcome`,\n`Ready`) are derived from. Maintained by the controller; cells no longer\nin the policy are pruned. Absent until a run completes.",
+          "properties": {
+            "cells": {
+              "description": "One entry per current (repository x source) cell that has completed at\nleast one counted run.",
+              "items": {
+                "description": "The latest completed run of one (repository x source) cell.\n\nFolded monotonically: an entry only ever advances to a strictly newer\ncompleted run, so a controller restart or retention pruning the failed\n`Snapshot` never heals a recorded failure.",
+                "properties": {
+                  "consecutiveFailures": {
+                    "description": "Back-to-back failed runs of this cell; `0` after a success. Compared\nagainst `spec.readiness.failureThreshold`.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "key": {
+                    "description": "The cell this entry covers, keyed the same way as\n`verificationStamps` (repository key and/or matched-PVC member).",
+                    "type": "string"
+                  },
+                  "lastTerminalAt": {
+                    "description": "RFC3339 instant the cell's latest counted run finished.",
+                    "type": "string"
+                  },
+                  "snapshot": {
+                    "description": "Name of the `Snapshot` that run produced.",
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "description": "How that run turned out.",
+                    "enum": [
+                      "Succeeded",
+                      "Failed"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "consecutiveFailures",
+                  "key",
+                  "lastTerminalAt",
+                  "snapshot",
+                  "verdict"
+                ],
+                "type": "object",
+                "additionalProperties": false
+              },
+              "type": "array"
+            },
+            "foldedAt": {
+              "description": "RFC3339 instant of the last fold pass that DECIDED the policy's live\ncell set (a pass whose `pvcSelector` matched nothing, or whose members\ncould not be resolved, leaves it untouched). A `Failed` `Snapshot` that\nfinished at or before this instant and whose cell is not in `cells` was\nseen by a decided fold that found its cell gone, so failure-history\npruning no longer has to wait for that cell to record it. Maintained\nby the controller.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false
+        },
+        "trigger": {
+          "description": "The run requested by the most recent `spec.trigger.manual` token: which\ntoken, its phase, and the `Snapshot`s it created. Absent until a token is\nfirst set; kept as history when the token is removed.",
+          "properties": {
+            "children": {
+              "additionalProperties": {
+                "description": "Lifecycle of the run a trigger token requested. Closed enum.",
+                "enum": [
+                  "Pending",
+                  "Running",
+                  "Succeeded",
+                  "Failed"
+                ],
+                "type": "string"
+              },
+              "description": "The phase of each of the token's `Snapshot`s (keyed by name), as last\nobserved by the controller: `Running`, `Succeeded` (also for a run that\nfound nothing changed) or `Failed`. A finished entry never changes. A\n`Snapshot` that was deleted before it finished is recorded `Failed`, and\na `Snapshot` that is listed in `snapshots` but has no entry here has not\nbeen seen yet.",
+              "type": "object"
+            },
+            "completedAt": {
+              "description": "RFC3339 instant the token's run reached a terminal phase.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hash": {
+              "description": "The hash that identifies this run: the value of the\n`kopiur.home-operations.com/trigger-token` annotation on its\n`Snapshot`s, whose first 8 characters are in their names. Every request\ngets its own, so setting a token value that was used before (`v1`, then\n`v2`, then `v1` again) starts a new run with new `Snapshot`s instead of\nreusing the earlier run's.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "manual": {
+              "description": "The `spec.trigger.manual` token this status reflects, verbatim.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "phase": {
+              "description": "Lifecycle of the run a trigger token requested. Closed enum.",
+              "enum": [
+                "Pending",
+                "Running",
+                "Succeeded",
+                "Failed",
+                null
+              ],
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "reason": {
+              "description": "Machine-readable reason for the current phase (e.g. `NoSourcesMatched`,\n`WaitingForInFlightRun`).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "requestedAt": {
+              "description": "RFC3339 instant the controller first saw this token.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "snapshots": {
+              "description": "The frozen manifest of `Snapshot`s this token runs, one per (repository\nx source) cell, fixed when the token's run starts \u2014 so a source added\nlater is not part of it. Some may not exist yet (under `concurrency:\nWait` a cell waits for an in-flight run of that cell first);\n`children` records which have been seen and how each turned out.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
             }
           },
           "type": [
