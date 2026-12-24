@@ -39,6 +39,12 @@
       commitMessageExtra: "({{currentDigestShort}} ➔ {{newDigestShort}})",
     },
     {
+      description: "Auto-merge digests (no status checks on Renovate branches, so don't wait for them)",
+      matchUpdateTypes: ["digest"],
+      automerge: true,
+      ignoreTests: true,
+    },
+    {
       matchDatasources: ["docker"],
       semanticCommitScope: "container",
       commitMessageTopic: "image {{depName}}",
