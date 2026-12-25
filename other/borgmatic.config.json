@@ -784,9 +784,25 @@
                 "description": "The percentage of total files in the source\ndirectories that can fail a spot check comparison\nwithout failing the entire consistency check. This\ncan catch problems like source files that have\nbeen bulk-changed by malware, backups that have\nbeen tampered with, etc. The value must be lower\nthan or equal to the \"contents_sample_percentage\".\nRequired (and only valid) for the \"spot\" check.\n",
                 "example": 0.5
               },
+              "hash_algorithm": {
+                "type": "string",
+                "enum": [
+                  "blake2b",
+                  "blake2s",
+                  "sha224",
+                  "sha256",
+                  "sha384",
+                  "sha512",
+                  "sha3_224",
+                  "sha3_256",
+                  "sha3_384",
+                  "sha3_512"
+                ],
+                "description": "The hash algorithm used to compare source files\nwith archive files for the \"spot\" check. Only\nvalid for that check. Defaults to \"blake2b\".\n"
+              },
               "xxh64sum_command": {
                 "type": "string",
-                "description": "Command to use instead of \"xxh64sum\" to hash\nsource files, usually found in an OS package named\n\"xxhash\". Do not substitute with a different hash\ntype (SHA, MD5, etc.) or the check will never\nsucceed. Only valid for the \"spot\" check.\n",
+                "description": "Deprecated and unused. Was the command to use\ninstead of \"xxh64sum\" to hash source files.\n",
                 "example": "/usr/local/bin/xxh64sum"
               }
             }
