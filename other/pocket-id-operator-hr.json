@@ -8096,7 +8096,7 @@
                             ]
                           },
                           "allowedUserGroups": {
-                            "description": "AllowedUserGroups restricts access to the listed user groups.\nEach entry names either a PocketIDUserGroup CR or, for groups managed outside this cluster, an existing Pocket-ID group by name or ID.",
+                            "description": "AllowedUserGroups restricts access to the listed user groups.\nEach entry names either a PocketIDUserGroup CR or, for groups managed outside this cluster, an existing Pocket-ID group by name or ID.\nWhen unset, everyone has access unless a PocketIDUserGroup lists this client in its allowedOIDCClients. Set to [] to deny access until one does.",
                             "items": {
                               "additionalProperties": false,
                               "description": "NamespacedUserGroupReference selects a Pocket-ID user group, either by the PocketIDUserGroup CR that manages it or, for groups managed outside this cluster, by their name or ID in Pocket-ID.",
@@ -8973,6 +8973,14 @@
                                       "null"
                                     ]
                                   },
+                                  "revocationUrl": {
+                                    "default": "revocation_url",
+                                    "description": "RevocationURL is the key name for the OIDC token revocation endpoint URL (Pocket ID 3.5+).",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
                                   "scopes": {
                                     "default": "scopes",
                                     "description": "Scopes is the key name for the space-delimited scopes apiAccess grants the client-credentials flow. It also prefixes the per-API key \"<scopes>_<apiRef.name>\".",
@@ -9826,60 +9834,6 @@
                 }
               }
             },
-            "features": {
-              "type": "object",
-              "additionalProperties": false,
-              "description": "Disable features you don't use to reduce the access the operator has to your cluster",
-              "properties": {
-                "workloads": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "description": "Deploying Pocket-ID in the cluster",
-                  "properties": {
-                    "enabled": {
-                      "type": "boolean",
-                      "description": "Set to false if you only use external instances. This also disables the other workloads options",
-                      "default": true
-                    },
-                    "namespaces": {
-                      "type": "array",
-                      "description": "Namespaces the operator can deploy Pocket-ID itself in. Everything else is only limited by the top-level namespaces. Leave empty to deploy in any namespace the operator has access to",
-                      "items": {
-                        "type": "string",
-                        "minLength": 1
-                      },
-                      "uniqueItems": true,
-                      "default": []
-                    },
-                    "persistentVolumeClaims": {
-                      "type": "boolean",
-                      "description": "Set to false if you don't need the operator to create PVCs, e.g. when using an existingClaim or a StatefulSet",
-                      "default": true
-                    },
-                    "httpRoutes": {
-                      "type": "boolean",
-                      "description": "Set to false if you don't use spec.route",
-                      "default": true
-                    },
-                    "podDisruptionBudgets": {
-                      "type": "boolean",
-                      "description": "Set to false if you don't use spec.podDisruptionBudget",
-                      "default": true
-                    }
-                  }
-                },
-                "secretsCreate": {
-                  "type": "boolean",
-                  "description": "Set to false to stop the operator from creating Secrets for OIDC clients and users. Requires workloads.enabled to be false",
-                  "default": true
-                },
-                "configMapRefs": {
-                  "type": "boolean",
-                  "description": "Set to false if you don't use ConfigMaps for federated identity public keys",
-                  "default": true
-                }
-              }
-            },
             "namespaces": {
               "type": "array",
               "description": "Namespaces the operator is limited to. Leave empty to allow all of them",
@@ -9889,6 +9843,48 @@
               },
               "uniqueItems": true,
               "default": []
+            },
+            "workloads": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Deploying Pocket-ID in the cluster",
+              "properties": {
+                "enabled": {
+                  "type": "boolean",
+                  "description": "Set to false if you only use external instances. This also disables the other workloads options",
+                  "default": true
+                },
+                "namespaces": {
+                  "type": "array",
+                  "description": "Namespaces the operator can deploy Pocket-ID itself in. Everything else is only limited by the top-level namespaces. Leave empty to deploy in any namespace the operator has access to",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true,
+                  "default": []
+                },
+                "persistentVolumeClaims": {
+                  "type": "boolean",
+                  "description": "Set to false if you don't need the operator to create PVCs, e.g. when using an existingClaim or a StatefulSet",
+                  "default": true
+                },
+                "httpRoutes": {
+                  "type": "boolean",
+                  "description": "Set to false if you don't use spec.route",
+                  "default": true
+                },
+                "podDisruptionBudgets": {
+                  "type": "boolean",
+                  "description": "Set to false if you don't use spec.podDisruptionBudget",
+                  "default": true
+                }
+              }
+            },
+            "createSecrets": {
+              "type": "boolean",
+              "description": "Set to false to stop the operator from creating Secrets for OIDC clients and users. Requires workloads.enabled to be false",
+              "default": true
             },
             "rbac": {
               "type": "object",
@@ -9900,9 +9896,14 @@
                   "description": "Set to false to create the roles and bindings yourself",
                   "default": true
                 },
+                "configMapRefs": {
+                  "type": "boolean",
+                  "description": "Set to false if you don't use ConfigMaps for federated identity public keys",
+                  "default": true
+                },
                 "secretNames": {
                   "type": "array",
-                  "description": "Names of the Secrets the operator is allowed to read. Leave empty to allow all of them. Requires features.secretsCreate to be false",
+                  "description": "Names of the Secrets the operator is allowed to read. Leave empty to allow all of them. Requires createSecrets to be false",
                   "items": {
                     "type": "string"
                   },
