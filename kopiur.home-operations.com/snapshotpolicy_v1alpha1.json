@@ -2634,7 +2634,7 @@
                       "type": "string"
                     },
                     "jitter": {
-                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
+                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`, or\na compound value such as `2h30m`).",
                       "type": [
                         "string",
                         "null"
@@ -2718,7 +2718,7 @@
                       "type": "string"
                     },
                     "jitter": {
-                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
+                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`, or\na compound value such as `2h30m`).",
                       "type": [
                         "string",
                         "null"

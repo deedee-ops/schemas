@@ -798,7 +798,16 @@
               ]
             },
             "maxConcurrentJobs": {
-              "description": "Ceiling on how many of this repository's mover Jobs may be in flight at\nonce. Backup snapshots, restores, and replication runs that READ FROM this\nrepository all draw from ONE pool \u2014 a repository's backend (and the\nbandwidth to it) is the shared resource, so splitting the budget per work\nkind would let three \"safe\" limits still saturate it.\n\nRestores are **always admitted** and never parked: a restore is a recovery\nin progress, and holding one behind a queue of routine backups is exactly\nbackwards. An in-flight restore still COUNTS toward the pool, so it\ndisplaces backups rather than adding to them.\n\nExcluded from the pool entirely: maintenance (already single-flight per\nrepository), verification, pin, and snapshot-delete batch Jobs. These are\noperator-driven housekeeping that must not be starved by a saturated\nbackup pool. Delete batches have their own cap, `maxConcurrentDeleteJobs`.\n\nAbsent or `0` means unlimited \u2014 the default, and today's behavior.\n\nNo schema `default:` is emitted for this field (api-conventions \u00a74a):\nabsent and `0` are the SAME state (unlimited), so a materialized default\nwould stamp `{maxConcurrentJobs: 0}` onto every stored repository \u2014 GitOps\ndiff noise for a value that changes nothing.",
+              "description": "Ceiling on how many of this repository's mover Jobs may be in flight at\nonce. Backup snapshots, restores, and replication runs that READ FROM this\nrepository all draw from ONE pool \u2014 a repository's backend (and the\nbandwidth to it) is the shared resource, so splitting the budget per work\nkind would let three \"safe\" limits still saturate it.\n\nRestores are **always admitted** and never parked: a restore is a recovery\nin progress, and holding one behind a queue of routine backups is exactly\nbackwards. An in-flight restore still COUNTS toward the pool, so it\ndisplaces backups rather than adding to them.\n\nExcluded from the pool entirely: maintenance (already single-flight per\nrepository), verification, pin, and snapshot-delete batch Jobs. These are\noperator-driven housekeeping that must not be starved by a saturated\nbackup pool. Delete batches and verifications have their own caps,\n`maxConcurrentDeleteJobs` and `maxConcurrentVerifyJobs`.\n\nAbsent or `0` means unlimited \u2014 the default, and today's behavior.\n\nNo schema `default:` is emitted for this field (api-conventions \u00a74a):\nabsent and `0` are the SAME state (unlimited), so a materialized default\nwould stamp `{maxConcurrentJobs: 0}` onto every stored repository \u2014 GitOps\ndiff noise for a value that changes nothing.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "maxConcurrentVerifyJobs": {
+              "description": "Ceiling on how many verification Jobs (quick and deep together) may run\nagainst this repository at once, across every `SnapshotPolicy` that\nverifies it. **Absent means 4**; `0` means unlimited.\n\nVerification is not cheap metadata work. Every `kopia snapshot verify`\nfirst lists every blob in the repository, whichever snapshots it then\nchecks, so N policies verifying one repository are N full listings of\nthe same backend. On a slow backend those listings slow each other\ndown until none of them finishes (issue #892). Due verifies beyond the\ncap wait their turn, oldest due slot first, and the policy reports\n`VerificationQueued=True` while it waits.\n\nA separate budget from `maxConcurrentJobs`, so verification never queues\nbehind backups and backups never queue behind verification. Each policy\nstill runs at most one verify per cell and its deep verifies one at a\ntime; this cap bounds them across policies.\n\nNo schema `default:` is emitted (api-conventions \u00a74a); the controller\nresolves absent to 4, so stored repositories carry no diff noise.",
               "format": "uint32",
               "minimum": 0,
               "type": [
@@ -2466,7 +2475,7 @@
                       "type": "string"
                     },
                     "jitter": {
-                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
+                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`, or\na compound value such as `2h30m`).",
                       "type": [
                         "string",
                         "null"
@@ -2494,7 +2503,7 @@
                       "type": "string"
                     },
                     "jitter": {
-                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`).",
+                      "description": "Optional deterministic jitter window as a Go-style duration string (e.g. `30m`, or\na compound value such as `2h30m`).",
                       "type": [
                         "string",
                         "null"
@@ -4071,7 +4080,7 @@
           "description": "Scheduling defaults (`timezone`, `jitter`) inherited by consumers that don't\nset their own equivalent field \u2014 backup, verification, replication, and\nmaintenance schedules; set once here instead of repeating it on every cron.",
           "properties": {
             "jitter": {
-              "description": "Deterministic jitter window (Go-style duration, e.g. `10m`) applied to every\nconsuming cron that doesn't set its own `jitter` \u2014 `SnapshotSchedule`,\n`Maintenance` (quick and full), `SnapshotPolicy` verification (quick and\ndeep), and both replication kinds. Set once here instead of repeating it on\nevery cron, so a whole repository's schedules spread their load off the\ntop-of-the-hour thundering herd.\n\nThe spread is deterministic per `(scheduleUID, slot)`, not random: the same\nslot always lands on the same instant, so a restart never re-rolls it.\nCapped at 24h by validation \u2014 jitter is a spread WITHIN a cron period, not a\nschedule offset.",
+              "description": "Deterministic jitter window (Go-style duration, e.g. `10m` or `1h30m`) applied to every\nconsuming cron that doesn't set its own `jitter` \u2014 `SnapshotSchedule`,\n`Maintenance` (quick and full), `SnapshotPolicy` verification (quick and\ndeep), and both replication kinds. Set once here instead of repeating it on\nevery cron, so a whole repository's schedules spread their load off the\ntop-of-the-hour thundering herd.\n\nThe spread is deterministic per `(scheduleUID, slot)`, not random: the same\nslot always lands on the same instant, so a restart never re-rolls it.\nCapped at 24h by validation \u2014 jitter is a spread WITHIN a cron period, not a\nschedule offset.",
               "type": [
                 "string",
                 "null"
